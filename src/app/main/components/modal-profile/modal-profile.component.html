@@ -1,0 +1,101 @@
+<div class="modal-header">
+    <h4 class="modal-title">Actualizar Perfil de Usuario</h4>
+    <button type="button" class="close" aria-label="Close" (click)="activeModal.dismiss('Cross click')">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="ReactiveUserForm" (ngSubmit)="ReactiveBDFormOnSubmit()">
+        <div class="row">
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="nombre">Nombre</label>
+                    <input type="text" id="nombre" formControlName="nombre" class="form-control"
+                        [ngClass]="{ 'is-invalid': ReactiveUserFormSubmitted && ReactiveBDForm.nombre.errors }">
+                    <div *ngIf="ReactiveUserFormSubmitted && ReactiveBDForm.nombre.errors" class="invalid-feedback">
+                        <div *ngIf="ReactiveBDForm.nombre.errors.required">El nombre es obligatorio.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="primer_apellido">Primer Apellido</label>
+                    <input type="text" id="primer_apellido" formControlName="primer_apellido" class="form-control"
+                        [ngClass]="{ 'is-invalid': ReactiveUserFormSubmitted && ReactiveBDForm.primer_apellido.errors }">
+                    <div *ngIf="ReactiveUserFormSubmitted && ReactiveBDForm.primer_apellido.errors"
+                        class="invalid-feedback">
+                        <div *ngIf="ReactiveBDForm.primer_apellido.errors.required">El primer apellido es obligatorio.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="segundo_apellido">Segundo Apellido</label>
+                    <input type="text" id="segundo_apellido" formControlName="segundo_apellido" class="form-control">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="email">Email</label><br/>
+                     <span *ngIf="usuario?.email">{{ usuario.email }}</span>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="telefono">Teléfono</label>
+                    <input type="text" id="telefono" formControlName="telefono" class="form-control">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="whatsapp">WhatsApp</label>
+                    <input type="text" id="whatsapp" formControlName="whatsapp" class="form-control">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="rfc">RFC</label>
+                    <input type="text" id="rfc" formControlName="rfc" class="form-control">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="curp">CURP</label>
+                    <input type="text" id="curp" formControlName="curp" class="form-control">
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label for="avatarId">Avatar</label>
+                    <div class="custom-file">
+                        <input type="file" class="custom-file-input" id="avatarId" (change)="onFileChange($event)"
+                            accept="image/*">
+                        <label class="custom-file-label" for="avatarId">{{ fileName || 'Seleccionar archivo' }}</label>
+                    </div>
+                    <div class="mt-2 text-center" *ngIf="avatarPreview">
+                        <img [src]="avatarPreview" alt="Previsualización del Avatar" class="img-fluid rounded-circle"
+                            style="max-width: 150px; max-height: 150px;">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="modal-footer mt-2">
+            <button type="button" class="btn btn-outline-dark"
+                (click)="activeModal.dismiss('Cross click')">Cerrar</button>
+            <button type="submit" class="btn btn-primary">Actualizar Perfil</button>
+        </div>
+    </form>
+</div>

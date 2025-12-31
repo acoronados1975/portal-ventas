@@ -1,0 +1,100 @@
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title"></h4>
+    <h4 class="modal-title">{{modal_title}}</h4>
+    <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="ReactiveRutaForm" (ngSubmit)="ReactiveBDFormOnSubmit()">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="form-group">
+            <label for="nombre">Ruta</label>
+            <input type="text" id="nombre" formControlName="nombre" placeholder="Ruta 1 norte" class="form-control"
+              [ngClass]="{ 'is-invalid': ReactiveRutaFormSubmitted && ReactiveBDForm.nombre.errors }" />
+            <div *ngIf="ReactiveRutaFormSubmitted && ReactiveBDForm.nombre.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm.nombre.errors.required">El nombre es requerido</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-12">
+          <div class="form-group">
+            <label for="nombre">Descripción</label>
+            <input type="text" id="descripcion" formControlName="descripcion" placeholder="Colonias zona norte"
+              class="form-control"
+              [ngClass]="{ 'is-invalid': ReactiveRutaFormSubmitted && ReactiveBDForm.descripcion.errors }" />
+            <div *ngIf="ReactiveRutaFormSubmitted && ReactiveBDForm.descripcion.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm.descripcion.errors.required">Las zonas es requerida</div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="col-md-4">
+          <div class="form-group">
+            <label for="cest_id">Estado</label>
+            <ng-select [items]="estados" bindLabel="entidad_federativa" bindValue="cest_id" formControlName="cest_id"
+              [loading]="selectBasicLoading" id="cest_id" (change)="onSelect($event)"
+              [ngClass]="{ 'is-invalid': ReactiveUDFormSubmitted && ReactiveBDForm.cest_id.errors }">
+              <ng-template ng-label-tmp let-item="item">
+                {{item.entidad_federativa }}
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                {{item.entidad_federativa }}
+              </ng-template>
+            </ng-select>
+            <div *ngIf="ReactiveUDFormSubmitted && ReactiveBDForm.cest_id.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm.cest_id.errors.required">El estado es obligatorio.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="form-group">
+            <label for="cmun_id">Municipio</label>
+            <ng-select [items]="municipios" bindLabel="municipio" [loading]="selectBasicLoading"
+              formControlName="cmun_id" id="cmun_id" (change)="onSelectCol($event)"
+              [ngClass]="{ 'is-invalid': ReactiveUDFormSubmitted && ReactiveBDForm.cmun_id.errors }">
+              <ng-template ng-label-tmp let-item="item">
+                {{item.catalog_key }} {{ item.municipio }}
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                {{item.catalog_key }} {{ item.municipio }}
+              </ng-template>
+            </ng-select>
+            <div *ngIf="ReactiveUDFormSubmitted && ReactiveBDForm.cmun_id.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm.cmun_id.errors">La unidad es requerida.</div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="colonias && ReactiveRutaForm.get('colonias')?.controls?.length" formArrayName="colonias"
+          class="row">
+          <div class="col-md-4 mb-2" *ngFor="let colonia of colonias; let i = index">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" [formControlName]="i" [id]="'coloniaCheckbox' + i" />
+              <label class="form-check-label" [for]="'coloniaCheckbox' + i">
+                {{ colonia.d_asenta }}
+              </label>
+            </div>
+          </div>
+        </div>
+
+
+
+        <div class="col-12">
+          <div class="form-group">
+            <button class="btn btn-primary" rippleEffect>Guardar</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+  </div>
+</ng-template>
+<button class="btn btn-primary" #popupbtn id="popupbtn" (click)="open()" [hidden]="!permissionService.hasPermission('rutas.nueva')">Nueva ruta</button>

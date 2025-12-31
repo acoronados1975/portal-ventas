@@ -1,0 +1,153 @@
+<div class="content-wrapper container-xxl p-0">
+  <div class="content-body" [hidden]="!permissionService.hasPermission('productos.administrar')">
+    <app-content-header [contentHeader]="contentHeader"></app-content-header>
+    <section id="ngx-datatable-kitchen-sink">
+      <core-card-snippet>
+        <h4 class="card-title">Listado de productos</h4>
+        <div *ngIf="loading">Cargando datos...</div>
+        <div *ngIf="error">{{ error }}</div>
+        <div *ngIf="products && !loading">
+          <pre>{{ datos | json }}</pre>
+        </div>
+        <div class="row">
+          <div class="col-12 mb-50">
+            <app-modal-productos></app-modal-productos>
+            <app-modal-viewproduct></app-modal-viewproduct>
+            <app-modal-imageproduct></app-modal-imageproduct>
+          </div>
+          <div class="col-md-6 col-12">
+            <div class="d-flex justify-content-between align-items-center m-1">
+              <label class="d-flex align-items-center">Ver
+                <select class="form-control mx-25" [(ngModel)]="basicSelectedOption">
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+                registros</label>
+            </div>
+          </div>
+          <div class="col-md-6 col-12 d-flex justify-content-md-end">
+            <div class="d-flex align-items-center justify-content-end pr-1 pb-1 pl-1 pl-md-0 pb-md-0">
+              <label class="d-flex align-items-center">Buscar
+                <input type="text" style="padding:8px;margin:15px auto;width:200px;" placeholder="Texto a buscar.."
+                  (keyup)="updateFilter($event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="border-top" style="margin-bottom: 1rem !important;">
+        </div>
+        <div class="col-md-12 mb-3" style="margin-top: 10px;">
+          <ngx-datatable [rows]="products" [rowHeight]="'100%'" class="bootstrap core-bootstrap" [limit]="10"
+            [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="50" [scrollbarH]="true"
+            [limit]="basicSelectedOption">
+            <ngx-datatable-column [width]="50" [sortable]="false" [canAutoResize]="false" [draggable]="false"
+              [resizeable]="false" name="#" [flexGrow]="0.5">
+              <ng-template let-rowIndex="rowIndex" let-row="row" ngx-datatable-cell-template>
+                {{(rowIndex + 1)}}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="Nombre" prop="nombre_producto" [flexGrow]="2" [width]="200">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <p class="text-wrap text-break">
+                  {{row.nombre_producto}}
+                </p>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Descripción" prop="descripcion_producto" [flexGrow]="2" [width]="180">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <p class="text-wrap text-break">{{row.descripcion_producto}}</p>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="P. Unitario" prop="precio_unitario" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{row.precio_unitario  | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Cantidad por unidad" prop="cantidad_por_unidad" [flexGrow]="2" [width]="100">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{row?.cantidad_por_unidad}}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Stock" prop="stock" [flexGrow]="2" [width]="100">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{row?.stock}}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Stock mínimo" prop="stock_minimo" [flexGrow]="2" [width]="100">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{row?.stock_minimo}}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Unidades orden" prop="unidades_orden" [flexGrow]="2" [width]="100">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{row.unidades_orden}}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Categoría" prop="nombre_categoria" [flexGrow]="2" [width]="200">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <p class="text-wrap text-break">{{row?.categorias?.nombre_categoria}}</p>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Marca" prop="nombre" [flexGrow]="2" [width]="200">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <p class="text-wrap text-break">{{row?.brand?.nombre}}</p>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Atributos" prop="" [flexGrow]="2" [width]="200">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div *ngFor="let tag of row?.productAttribute">
+                  <p class="text-wrap text-break">{{ tag.attribute_key }} : {{ tag.attribute_value }}</p>
+                </div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [width]="100" name="Estatus" prop="estatus">
+              <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-row="row" let-value="value">
+                <div class="badge badge-pill" [ngClass]="{
+                                    'badge-light-primary': value == '1',
+                                    'badge-light-warning': value == '0'
+                                  }">
+                  {{
+                  value == 1
+                  ? 'Activo'
+                  : value == 0
+                  ? 'Eliminado'
+                  : 'NA'
+                  }}
+                </div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Acciones" [width]="270" [sortable]="false">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="btn-action-container d-flex flex-wrap align-items-center">
+
+                  <button type="button" ngbTooltip="Detalles del producto" placement="bottom" [hidden]="!permissionService.hasPermission('productos.vista')"
+                    (click)="viewProducto(row)" class="btn btn-icon btn-success ml-1" rippleEffect>
+                    <span [data-feather]="'monitor'"></span></button>
+
+                  <button type="button" ngbTooltip="Actualizar Datos Producto" placement="bottom" [disabled]="!row.estatus" [hidden]="!permissionService.hasPermission('productos.editar')"
+                    (click)="editProducto(row)" class="btn btn-icon btn-primary ml-1" rippleEffect>
+                    <span [data-feather]="'edit'"></span></button>
+
+                  <button type="button" ngbTooltip="Eliminar Registro Producto" placement="bottom"  [hidden]="!row.estatus"  [disabled]="!row.estatus" [hidden]="!permissionService.hasPermission('productos.eliminar')"
+                    (click)="deleteProducto(row.id_producto)" class="btn btn-icon btn-danger ml-1" rippleEffect>
+                    <span [data-feather]="'delete'"></span></button>
+
+                  <button type="button" ngbTooltip="Imágenes del Producto" placement="bottom" [hidden]="!permissionService.hasPermission('productos.imagenes')"
+                    (click)="openModalImagenes(row.id_producto)" class="btn btn-icon btn-warning ml-1" rippleEffect>
+                    <span [data-feather]="'camera'"></span></button>
+
+                </div>
+              </ng-template>
+            </ngx-datatable-column>
+          </ngx-datatable>
+        </div>
+      </core-card-snippet>
+    </section>
+  </div>
+</div>
+
+<!-- app-toast-container component -->
+<app-toast-container [ngStyle]="toastStyle" aria-live="polite" aria-atomic="true"></app-toast-container>

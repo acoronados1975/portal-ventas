@@ -1,0 +1,179 @@
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title"></h4>
+    <h4 class="modal-title">{{modal_title}}</h4>
+    <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div #pdfContent>
+    <div class="modal-body">
+      <form [formGroup]="ReactiveBrandForm" (ngSubmit)="ReactiveBDFormOnSubmit()">
+        <div class="row">
+
+
+          <div class="col-12">
+            <div class="card" *ngIf="venta">
+              <!-- Encabezado -->
+              <div class="header">
+                <h1>{{ this.parametros?.nombre_entidad }}</h1>
+                <p>{{ this.parametros?.direccion_entidad }}</p>
+                <p>Teléfonos: {{ this.parametros?.telefono_entidad }}</p>
+              </div>
+
+              <!-- Datos de venta -->
+              <div class="section">
+                <!-- Renglón 1 -->
+                <div class="row">
+                  <div class="col"><strong>Cuenta:</strong> {{ venta.cuentaCliente?.numero_cuenta }}</div>
+                  <div class="col"><strong>Folio:</strong> {{ venta.cuentaCliente?.folio }}</div>
+                  <div class="col"><strong>Vendedor:</strong> {{ venta.vendedor?.fullName }}</div>
+                </div>
+
+                <!-- Renglón 2 -->
+                <div class="row">
+                  <div class="col"><strong>Pago:</strong> {{ venta.pagosDiferido[0]?.tipo_pago }}</div>
+                  <div class="col"><strong>Abono:</strong> {{ venta.pagosDiferido[0]?.monto_abono | currency:'MXN' }}
+                  </div>
+                </div>
+
+                <!-- Renglón 3 -->
+                <div class="row">
+                  <div class="col"><strong>Día de cobro:</strong> {{ venta.pagosDiferido[0]?.dia_preferido }}</div>
+                  <div class="col"><strong>Inicia a pagar:</strong> {{ venta.pagosDiferido[0]?.fecha_primer_pago |
+                    date:'yyyy-MM-dd' }}</div>
+                </div>
+
+                <!-- Renglón 4 -->
+                <div class="row">
+                  <div class="col"><strong>Nombre:</strong> {{ venta.usuarios?.fullName }}</div>
+                </div>
+
+                <!-- Renglón 5 -->
+                <div class="row">
+                  <div class="col"><strong>Dirección:</strong> {{ venta.usuarios?.domicilio || venta?.direccion_envio }}
+                  </div>
+                </div>
+
+                <!-- Renglón 6 -->
+                <div class="row">
+                  <div class="col"><strong>Colonia:</strong> {{ venta.usuarios?.colonia?.d_asenta || '' }}</div>
+                </div>
+
+                <!-- Renglón 7 -->
+                <div class="row">
+                  <div class="col"><strong>Ciudad:</strong> {{ venta.usuarios?.municipio?.municipio || '' }}  {{ venta.usuarios?.entidad?.entidad_federativa || '' }}</div>
+                  <div class="col"><strong>Tel:</strong> {{ venta.usuarios?.telefono }}</div>
+                </div>
+              </div>
+
+
+              <!-- Tabla productos -->
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Cant.</th>
+                    <th>Costo</th>
+                    <th>Importe</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let det of venta.ventaDetalle">
+                    <td>{{ det.nombre_producto }}</td>
+                    <td>{{ det.cantidad }}</td>
+                    <td class="montos">{{ det.precio_unitario | currency:'MXN' }}</td>
+                    <td class="montos">{{ (det.cantidad * det.precio_unitario) | currency:'MXN' }}</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3"><strong>IVA</strong></td>
+                    <td class="montos"><strong>{{ this.iva }}</strong></td>
+                  </tr>
+                  <tr>
+                    <td colspan="3"><strong>Sub Total</strong></td>
+                    <td class="montos"><strong>{{ this.total }}</strong></td>
+                  </tr>
+                  <tr>
+                    <td>+ Cargos</td>
+                    <td colspan="3" class="montos">{{ this.totalCargos| currency:'MXN' }}</td>
+                  </tr>
+                  <tr>
+                    <td>-Bonificación</td>
+                    <td colspan="3" class="montos">{{ this.totalBonificaciones| currency:'MXN' }}</td>
+                  </tr>
+                  <tr>
+                    <td>-Enganche</td>
+                    <td colspan="3" class="montos">{{ this.pago_inicial | currency:'MXN' }}</td>
+                  </tr>
+                  <tr>
+                    <td>-Abonos</td>
+                    <td colspan="3" class="montos">{{ this.pago_recurrente | currency:'MXN' }}</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3"><strong>Total</strong></td>
+                    <td class="montos"><strong>{{ this.diferencia | currency:'MXN'}}</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Condiciones -->
+              <div class="special">
+                <div *ngFor="let aval of venta.usuarios?.avales; let i = index">
+                  <p>
+                    <strong>Aval {{ i + 1 }}:</strong>
+                    {{ aval.nombre }} {{ aval.primer_apellido }} {{ aval.segundo_apellido }}
+                    <br>
+                    Tel: {{ aval.telefono }} <br>
+                    Dirección: {{ aval.direccion }} <br>
+                    Relación: {{ aval.relacion }} <br>
+                    Estatus: {{ aval.estatus == 0 ? 'Inactivo' : 'Activo' }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Footer pagos -->
+              <div class="footer">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Importe</th>
+                      <th>Saldo</th>
+                      <th>Firma del cobrador</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let i of [].constructor(3); let index = index">
+                      <td></td>
+                      <td></td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+
+
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <div class="col-12">
+    <div class="form-group">
+      <button type="button" class="btn btn-info" (click)="generarPDF(pdfContent)">Tarjeta sin plantilla</button>
+      <button type="button" class="btn btn-secondary  ml-2" (click)="generarPDFXY(pdfContent)">Tarjeta con plantilla</button>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+  </div>
+
+
+</ng-template>

@@ -1,0 +1,20 @@
+@import '@core/scss/angular/libs/form-wizard.component.scss';
+@import '@core/scss/angular/libs/toastr.component.scss';
+@import '@core/scss/angular/libs/select.component.scss';
+.errormessage{
+    color: red;
+}
+
+.sucessmessage{
+    color: green;
+}
+
+.iva{
+    font-size:large;
+    font-weight: bolder;
+}
+
+
+.color_1{
+        color: #f0eef5 !important;
+}

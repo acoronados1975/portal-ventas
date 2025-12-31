@@ -1,0 +1,36 @@
+@import '@core/scss/angular/libs/form-wizard.component.scss';
+@import '@core/scss/angular/libs/toastr.component.scss';
+@import '@core/scss/angular/libs/select.component.scss';
+.errormessage{
+    color: red;
+}
+
+.sucessmessage{
+    color: green;
+}
+
+.iva{
+    font-size:large;
+    font-weight: bolder;
+}
+
+.products{
+    margin: 20px;
+  background-color: lightcoral;
+  padding: 10px;
+  border-radius: 5px;
+  color: white;
+  font-weight: bold;
+  display: block;
+}
+
+.total {
+  margin: 10px 0;
+  background-color: #f8f9fa;
+  padding: 10px 15px;
+  border-radius: 5px;
+  border: 1px solid #dee2e6;
+  font-weight: bold;
+  text-align: right;
+  color: #343a40;
+}

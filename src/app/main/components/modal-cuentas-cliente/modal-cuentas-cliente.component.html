@@ -1,0 +1,103 @@
+<ng-template #content let-modal>
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title"></h4>
+          <h4 class="modal-title">{{modal_title}}</h4>
+          <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="ReactiveCuentaForm" (ngSubmit)="ReactiveBDFormOnSubmit()">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="nombre">Folio</label>
+                  <input
+                    type="text"
+                    id="folio"
+                    formControlName="folio"
+                    placeholder="209988"
+                    class="form-control"
+                     (input)="verificarDatos($event.target.value,1)"
+                    [ngClass]="{ 'is-invalid': ReactiveCuentaFormSubmitted && ReactiveBDForm.folio.errors }"
+                  />
+                  <div *ngIf="ReactiveCuentaFormSubmitted && ReactiveBDForm.folio.errors" class="invalid-feedback">
+                    <div 
+                    *ngIf="ReactiveBDForm.folio.errors.required"
+                    >El folio es requerido</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="numero_cuenta">Número de cuenta</label>
+                  <input
+                    type="text"
+                    id="numero_cuenta"
+                    formControlName="numero_cuenta"
+                    (input)="verificarDatos($event.target.value,2)"
+                    placeholder="200999"
+                    class="form-control"
+                    [ngClass]="{ 'is-invalid': ReactiveCuentaFormSubmitted && ReactiveBDForm.numero_cuenta.errors }"
+                  />
+                  <div *ngIf="ReactiveCuentaFormSubmitted && ReactiveBDForm.numero_cuenta.errors" class="invalid-feedback">
+                    <div 
+                    *ngIf="ReactiveBDForm.numero_cuenta.errors.required"
+                    >La número de cuenta es requerida</div>
+                  </div>
+                </div>
+              </div>
+               <div class="col-md-8">
+                    <div class="form-group">
+                        <label for="clienteIdUsuario">Cliente</label>
+                        <ng-select [items]="clientes" bindLabel="fullName" [loading]="selectBasicLoading"
+                            bindValue="id_usuario" formControlName="clienteIdUsuario" id="clienteIdUsuario"
+                            [ngClass]="{ 'is-invalid': ReactiveCuentaFormSubmitted && ReactiveBDForm.clienteIdUsuario.errors }">
+                            <ng-template ng-label-tmp let-item="item">
+                                {{item.fullName }}
+                            </ng-template>
+                            <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                                {{item.fullName }}
+                            </ng-template>
+                        </ng-select>
+                        <div *ngIf="ReactiveCuentaFormSubmitted && ReactiveBDForm.clienteIdUsuario.errors"
+                            class="invalid-feedback">
+                            <div *ngIf="ReactiveBDForm.clienteIdUsuario.errors.required">El cliente es obligatorio.</div>
+                        </div>
+                    </div>
+                </div>
+          
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="limite_credito">Límite de crédito</label>
+                  <input
+                    type="text"
+                    id="limite_credito"
+                    formControlName="limite_credito"
+                    (blur)="transformAmount($event)" (keypress)="keyPressNumbers($event)" 
+                    placeholder="5,000"
+                    class="form-control"
+                    [ngClass]="{ 'is-invalid': ReactiveCuentaFormSubmitted && ReactiveBDForm.limite_credito.errors }"
+                  />
+                  <div *ngIf="ReactiveCuentaFormSubmitted && ReactiveBDForm.limite_credito.errors" class="invalid-feedback">
+                    <div 
+                    *ngIf="ReactiveBDForm.limite_credito.errors.required"
+                    >El límite de crédito es requerido</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <button class="btn btn-primary" rippleEffect>Guardar</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+        </div>
+    </ng-template>
+    <button class="btn btn-primary" #popupbtn id="popupbtn" (click)="open()" [hidden]="!permissionService.hasPermission('cuentas.nueva')">Nueva cuenta</button>

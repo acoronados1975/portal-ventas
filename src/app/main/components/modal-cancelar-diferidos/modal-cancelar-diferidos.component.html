@@ -1,0 +1,133 @@
+<ng-template #content let-modal>
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title"></h4>
+        <h4 class="modal-title">{{modal_title}}</h4>
+        <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-warning" role="alert">
+                    La cancelación de los pagos diferidos no afectan los pagos ya realizados, una vez cancelados se
+                    podrá diferir nuevamente la venta.
+                </div>
+            </div>
+        </div>
+        <form [formGroup]="ReactiveCancelForm" (ngSubmit)="ReactiveBDFormOnSubmit()">
+            <div class="row">
+                <div class="col-12">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Datos de la venta</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Clave venta</th>
+                                    <th>Fecha de la venta</th>
+                                    <th>Dirección envio</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: justify;">{{items?.id_venta}}</td>
+                                    <td style="text-align: justify;">{{items?.fecha | date: 'dd/MM/yyyy' }}</td>
+                                    <td style="text-align: justify;">{{items?.direccion_envio}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Datos del cliente</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Fecha de venta</th>
+                                    <th>Total pagos realizados</th>
+                                    <th>IVA aplicado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: justify;">{{items?.usuarios?.fullName}}</td>
+                                    <td style="text-align: justify;">{{items?.fecha}}</td>
+                                    <td style="text-align: justify;">{{items?.totalPayment}}</td>
+                                    <td style="text-align: justify;">{{items?.iva}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Pagos diferidos</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="th-num-pago">No. de pago</th>
+                                    <th class="th-monto">Monto a pagar</th>
+                                    <th class="th-vencimiento">Fecha de vencimiento pago</th>
+                                    <th class="th-dia-cliente">Día seleccionado por cliente para pagar</th>
+                                    <th class="th-fecha-preferente">Fecha preferente de pago</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let pago of items.pagosDiferido let i = index;"
+                                    [ngStyle]="i === getPagoMasCercanoHoy()? { 'background-color': '#ffe599', color: '#000' }: {}">
+                                    <td style="text-align: center;">{{ i+1 }}</td>
+                                    <td style="text-align: right;">{{ pago.monto_pago }}</td>
+                                    <td style="text-align: center;"> {{ pago.fecha_pago | date: 'dd/MM/yyyy' }}</td>
+                                    <td style="text-align: center;">{{pago.dia_preferido}} </td>
+                                    <td style="text-align: center;">{{pago.dia_preferido}} {{pago.fecha_preferente |
+                                        date:
+                                        'dd/MM/yyyy'}} </td>
+
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="form-group">
+                        <label for="motivo">Motivo de cancelación de los pagos diferidos</label>
+                        <input type="text" id="motivo" formControlName="motivo" placeholder="Motivo de cancelación"
+                            class="form-control"
+                            [ngClass]="{ 'is-invalid': ReactiveCancelFormSubmitted && ReactiveBDForm.motivo.errors }" />
+                        <div *ngIf="ReactiveCancelFormSubmitted && ReactiveBDForm.motivo.errors"
+                            class="invalid-feedback">
+                            <div *ngIf="ReactiveBDForm.motivo.errors.required">El motivo es requerido</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group">
+                        <button class="btn btn-primary" rippleEffect>Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+    </div>
+</ng-template>

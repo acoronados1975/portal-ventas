@@ -1,0 +1,141 @@
+<ng-template #content let-modal>
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title"></h4>
+          <h4 class="modal-title">{{modal_title}}</h4>
+          <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="ReactiveParametrosForm" (ngSubmit)="ReactiveBDFormOnSubmit()">
+            <div class="row">
+
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="iva">IVA</label>
+                  <input
+                    type="text"
+                    id="iva"
+                    formControlName="iva"
+                    placeholder="BioRest"
+                    class="form-control"
+                    [ngClass]="{ 'is-invalid': ReactiveParametrosFormSubmitted && ReactiveBDForm.iva.errors }"
+                  />
+                  <div *ngIf="ReactiveParametrosFormSubmitted && ReactiveBDForm.iva.errors" class="invalid-feedback">
+                    <div 
+                    *ngIf="ReactiveBDForm.iva.errors.required"
+                    >El iva es requerido</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="entidad">Nombre entidad</label>
+                  <input
+                    type="text"
+                    id="nombre_entidad"
+                    formControlName="nombre_entidad"
+                    placeholder="Enfocada en colchones ecológicos y sostenibles fabricados con materiales naturales."
+                    class="form-control"
+                    [ngClass]="{ 'is-invalid': ReactiveParametrosFormSubmitted && ReactiveBDForm.nombre_entidad.errors }"
+                  />
+                  <div *ngIf="ReactiveParametrosFormSubmitted && ReactiveBDForm.nombre_entidad.errors" class="invalid-feedback">
+                    <div 
+                    *ngIf="ReactiveBDForm.nombre_entidad.errors.required"
+                    >El nombre de la entidad es requerida</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="direccion_entidad">Dirección entidad</label>
+                  <input
+                    type="text"
+                    id="direccion_entidad"
+                    formControlName="direccion_entidad"
+                    placeholder="Enfocada en colchones ecológicos y sostenibles fabricados con materiales naturales."
+                    class="form-control"
+                    [ngClass]="{ 'is-invalid': ReactiveParametrosFormSubmitted && ReactiveBDForm.direccion_entidad.errors }"
+                  />
+                  <div *ngIf="ReactiveParametrosFormSubmitted && ReactiveBDForm.direccion_entidad.errors" class="invalid-feedback">
+                    <div 
+                    *ngIf="ReactiveBDForm.direccion_entidad.errors.required"
+                    >La dirección de la entidad es requerida</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="telefono_entidad">Teléfono entidad</label>
+                  <input
+                    type="text"
+                    id="telefono_entidad"
+                    formControlName="telefono_entidad"
+                    placeholder="Enfocada en colchones ecológicos y sostenibles fabricados con materiales naturales."
+                    class="form-control"
+                    [ngClass]="{ 'is-invalid': ReactiveParametrosFormSubmitted && ReactiveBDForm.telefono_entidad.errors }"
+                  />
+                  <div *ngIf="ReactiveParametrosFormSubmitted && ReactiveBDForm.telefono_entidad.errors" class="invalid-feedback">
+                    <div 
+                    *ngIf="ReactiveBDForm.telefono_entidad.errors.required"
+                    >El teléfono de la entidad es requerida</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="entidad">Red social 1</label>
+                  <input
+                    type="text"
+                    id="red_social1"
+                    formControlName="red_social1"
+                    placeholder="Enfocada en colchones ecológicos y sostenibles fabricados con materiales naturales."
+                    class="form-control"/>
+                  
+                </div>
+              </div>
+
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="entidad">Red social 2</label>
+                  <input
+                    type="text"
+                    id="red_social2"
+                    formControlName="red_social2"
+                    placeholder="Enfocada en colchones ecológicos y sostenibles fabricados con materiales naturales."
+                    class="form-control"/>
+                  
+                </div>
+              </div>
+
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="entidad">Red social 3</label>
+                  <input
+                    type="text"
+                    id="red_social3"
+                    formControlName="red_social3"
+                    placeholder="Enfocada en colchones ecológicos y sostenibles fabricados con materiales naturales."
+                    class="form-control"/>
+
+                </div>
+              </div>
+          
+
+              <div class="col-12">
+                <div class="form-group">
+                  <button class="btn btn-primary" rippleEffect>Guardar</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+        </div>
+    </ng-template>

@@ -1,0 +1,109 @@
+<div class="content-wrapper container-xxl p-0">
+    <div class="content-body" [hidden]="!permissionService.hasPermission('coordenadas.administrar')">
+        <app-content-header [contentHeader]="contentHeader"></app-content-header>
+        <section id="ngx-datatable-kitchen-sink">
+            <core-card-snippet>
+                <h4 class="card-title">Listado de coordenadas</h4>
+                <div *ngIf="loading">Cargando datos...</div>
+                <div *ngIf="error">{{ error }}</div>
+                <div *ngIf="coordenadas && !loading">
+                    <pre>{{ datos | json }}</pre>
+                </div>
+                <div class="row">
+                    <div class="col-12 mb-50">
+
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <div class="d-flex justify-content-between align-items-center m-1">
+                            <label class="d-flex align-items-center">Ver
+                                <select class="form-control mx-25" [(ngModel)]="basicSelectedOption">
+                                    <option value="10">10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                                registros</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-12 d-flex justify-content-md-end">
+                        <div class="d-flex align-items-center justify-content-end pr-1 pb-1 pl-1 pl-md-0 pb-md-0">
+                            <label class="d-flex align-items-center">Buscar
+                                <input type="text" style="padding:8px;margin:15px auto;width:200px;"
+                                    placeholder="Texto a buscar.." (keyup)="updateFilter($event)" />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-top" style="margin-bottom: 1rem !important;">
+                </div>
+                <div class="col-md-12 mb-3" style="margin-top: 10px;">
+                    <ngx-datatable [rows]="coordenadas" [rowHeight]="'auto'" class="bootstrap core-bootstrap"
+                         [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="50"
+                        [scrollbarH]="true"  [limit]="basicSelectedOption">
+                        <!-- Índice -->
+                        <ngx-datatable-column name="#" [width]="50">
+                            <ng-template let-rowIndex="rowIndex" ngx-datatable-cell-template>
+                                {{ rowIndex + 1 }}
+                            </ng-template>
+                        </ngx-datatable-column>
+
+                         <ngx-datatable-column name="Campo" prop="campo" [flexGrow]="2" [width]="200">
+                            <ng-template let-row="row" ngx-datatable-cell-template>
+                                {{row?.campo}}
+                            </ng-template>
+                        </ngx-datatable-column>
+
+                        <!-- X -->
+                        <ngx-datatable-column name="X" prop="x" [width]="100">
+                            <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"
+                                ngx-datatable-cell-template>
+                                <div *ngIf="!editing[rowIndex + '-x']" (dblclick)="editing[rowIndex + '-x'] = true">
+                                    {{ value }}
+                                </div>
+                                <input type="number" *ngIf="editing[rowIndex + '-x']" [value]="value"
+                                    (blur)="updateValue($event, 'x', rowIndex)"
+                                    (keydown.enter)="updateValue($event, 'x', rowIndex)" />
+                            </ng-template>
+                        </ngx-datatable-column>
+
+                        <!-- Y -->
+                        <ngx-datatable-column name="Y" prop="y" [width]="100">
+                            <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"
+                                ngx-datatable-cell-template>
+                                <div *ngIf="!editing[rowIndex + '-y']" (dblclick)="editing[rowIndex + '-y'] = true">
+                                    {{ value }}
+                                </div>
+                                <input type="number" *ngIf="editing[rowIndex + '-y']" [value]="value"
+                                    (blur)="updateValue($event, 'y', rowIndex)"
+                                    (keydown.enter)="updateValue($event, 'y', rowIndex)" />
+                            </ng-template>
+                        </ngx-datatable-column>
+
+                        <!-- Estatus -->
+                        <ngx-datatable-column name="Estatus" prop="activo" [width]="120">
+                            <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"
+                                ngx-datatable-cell-template>
+                                <div *ngIf="!editing[rowIndex + '-activo']"
+                                    (dblclick)="editing[rowIndex + '-activo'] = true">
+                                    <span class="badge" [ngClass]="value == 1 ? 'badge-success' : 'badge-danger'">
+                                        {{ value == 1 ? 'Activo' : 'Inactivo' }}
+                                    </span>
+                                </div>
+                                <select *ngIf="editing[rowIndex + '-activo']" [value]="value"
+                                    (blur)="updateValue($event, 'activo', rowIndex)"
+                                    (change)="updateValue($event, 'activo', rowIndex)">
+                                    <option [value]="1">Activo</option>
+                                    <option [value]="0">Inactivo</option>
+                                </select>
+                            </ng-template>
+                        </ngx-datatable-column>
+                    </ngx-datatable>
+
+                </div>
+            </core-card-snippet>
+        </section>
+    </div>
+</div>
+
+<!-- app-toast-container component -->
+<app-toast-container [ngStyle]="toastStyle" aria-live="polite" aria-atomic="true"></app-toast-container>

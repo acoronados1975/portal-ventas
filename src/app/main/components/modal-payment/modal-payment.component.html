@@ -1,0 +1,264 @@
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title"></h4>
+    <h4 class="modal-title">{{modal_title}}</h4>
+    <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="ReactivePaymentForm" (ngSubmit)="ReactiveBDFormOnSubmit()">
+      <div class="row">
+
+        <div class="col-md-12">
+          <div class="form-group">
+            <label for="id_venta">Cliente / Folio / Cuenta</label>
+            <ng-select [items]="ventas_cuentas" bindLabel="cuenta" [loading]="selectBasicLoading"
+              [(ngModel)]="selectedItem" formControlName="id_venta" id="id_venta" (change)="onSelectCuenta($event)"
+              [ngClass]="{ 'is-invalid': ReactivePaymentFormSubmitted && ReactiveBDForm['id_venta'].errors }">
+              <ng-template ng-label-tmp let-item="item">
+                {{item.cuenta }}
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                {{item.cuenta }}
+              </ng-template>
+            </ng-select>
+            <div *ngIf="ReactivePaymentFormSubmitted && ReactiveBDForm['id_venta'].errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm['id_venta'].errors.required">Seleccione una venta.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="form-group">
+            <label for="id_usuario">Cobrador</label>
+            <ng-select [items]="cobrador" bindLabel="fullName" [loading]="selectBasicLoading" bindValue="id_usuario"
+              formControlName="id_usuario" id="id_usuario"
+              [ngClass]="{ 'is-invalid': ReactivePaymentFormSubmitted && ReactiveBDForm['id_usuario'].errors }">
+              <ng-template ng-label-tmp let-item="item">
+                {{item.fullName }}
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                {{item.fullName }}
+              </ng-template>
+            </ng-select>
+            <div *ngIf="ReactivePaymentFormSubmitted && ReactiveBDForm['id_usuario'].errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm['id_usuario'].errors.required">El cobrador es obligatorio.</div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="form-group">
+            <label for="tipo_pago">Tipo de pago</label>
+            <ng-select [items]="tipoPagoOptions" bindLabel="label" [loading]="selectBasicLoading" bindValue="value"
+              formControlName="tipo_pago" id="tipo_pago"
+              [ngClass]="{ 'is-invalid': ReactivePaymentFormSubmitted && ReactiveBDForm['tipo_pago'].errors }">
+              <ng-template ng-label-tmp let-item="item">
+                {{item.label }}
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                {{item.label }}
+              </ng-template>
+            </ng-select>
+            <div *ngIf="ReactivePaymentFormSubmitted && ReactiveBDForm['tipo_pago'].errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm['tipo_pago'].errors.required">El cobrador es obligatorio.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-2">
+          <div class="form-group">
+            <label for="amount">Monto</label>
+            <input type="text" id="amount" formControlName="amount" placeholder="100" class="form-control"
+              [ngClass]="{ 'is-invalid': ReactivePaymentFormSubmitted && ReactiveBDForm['amount'].errors }" />
+            <div *ngIf="ReactivePaymentFormSubmitted && ReactiveBDForm.amount.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm.amount.errors.required">El monto es obligatorio.</div>
+              <div *ngIf="ReactiveBDForm.amount.errors.pattern">Solo números válidos con hasta dos decimales.</div>
+              <div *ngIf="ReactiveBDForm.amount.errors.min">Debe ser mayor a 0.</div>
+            </div>
+
+          </div>
+        </div>
+        <div class="col-md-2">
+          <div class="form-group">
+            <label for="payment_date">Fecha de cobro</label>
+            <input type="date" id="payment_date" formControlName="payment_date" placeholder="01/01/1980"
+              class="form-control"
+              [ngClass]="{ 'is-invalid': ReactivePaymentFormSubmitted && ReactiveBDForm['payment_date'].errors }" />
+            <div *ngIf="ReactivePaymentFormSubmitted && ReactiveBDForm['payment_date'].errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm['payment_date'].errors.required">La fecha de venta es requerida</div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="col-md-2">
+          <div class="form-group">
+            <label for="id_paymethod">Metodo de cobro</label>
+            <ng-select [items]="metodos" bindLabel="nombre" [loading]="selectBasicLoading" bindValue="id_paymethod"
+              formControlName="id_paymethod" id="id_paymethod"
+              [ngClass]="{ 'is-invalid': ReactivePaymentFormSubmitted && ReactiveBDForm['id_paymethod'].errors }">
+              <ng-template ng-label-tmp let-item="item">
+                {{item.nombre }}
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                {{item.nombre }}
+              </ng-template>
+            </ng-select>
+            <div *ngIf="ReactivePaymentFormSubmitted && ReactiveBDForm['id_paymethod'].errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm['id_paymethod'].errors.required">El método de cobro es obligatorio.</div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="col-md-12">
+          <div class="form-group">
+            <button class="btn btn-danger" rippleEffect>Guardar pago</button>
+          </div>
+        </div>
+
+        <div class="col-md-12">
+
+          <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+            <div class="title-container bg-primary">
+              <h4 style="color: whitesmoke;">Datos de la venta</h4>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6"></div>
+        <div class="col-md-6">
+          <table class="table table-bordered">
+            <thead>
+              <th>Total venta</th>
+              <th>Total pagos</th>
+              <th>Diferencia</th>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <h2 class="monto">{{total}}</h2>
+                </td>
+                <td>
+                  <h2 class="monto">{{this.total_abonos | currency:'MXN':'symbol':'1.2-2':'es-MX' }}</h2>
+                </td>
+                <td class="{{clase}} monto">
+                  <h2 class="color_1">{{diferencia}}</h2>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="col-md-12">
+
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Producto</th>
+                <th>Descripción</th>
+                <th>Cantidad</th>
+                <th>P.Unitario</th>
+                <th>Descuento</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let detail of ventaDetalle; let i = index;">
+                <td style="text-align: justify;">{{i + 1}}</td>
+                <td style="text-align: justify;">{{detail?.producto?.nombre_producto}}</td>
+                <td style="text-align: justify;">{{detail?.producto?.descripcion_producto}}</td>
+                <td style="text-align: justify;">{{detail?.cantidad}}</td>
+                <td style="text-align: right;">{{detail?.precio_unitario | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</td>
+                <td style="text-align: right;">{{detail?.descuento | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</td>
+                <td style="text-align: right;">{{ calcular(detail) }}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="6" style="text-align: right;">Subtotal</td>
+                <td style="text-align: right;">{{subtotal | number: '1.2-2'}}</td>
+              </tr>
+              <tr>
+                <td colspan="6" style="text-align: right;">IVA</td>
+                <td style="text-align: right;">{{iva}}</td>
+              </tr>
+              <tr>
+                <td colspan="6" style="text-align: right;">Total</td>
+                <td style="text-align: right;">{{total}}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+        </div>
+
+
+
+        <div class="col-md-6">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th class="th-num-pago">No. de pago</th>
+                <th class="th-monto">Monto a pagar</th>
+                <th class="th-vencimiento">Fecha de vencimiento pago</th>
+                <th class="th-dia-cliente">Día seleccionado por cliente para pagar</th>
+                <th class="th-fecha-preferente">Fecha preferente de pago</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let pago of pagos; let i = index;"
+                [ngStyle]="i === getPagoMasCercanoHoy()? { 'background-color': '#ffe599', color: '#000' }: {}">
+                <td style="text-align: center;">{{ i + 1 }}</td>
+                <td style="text-align: right;">{{ pago.monto_pago }}</td>
+                <td style="text-align: left;">{{ pago.fecha_pago | date: 'dd/MM/yyyy' }}</td>
+                <td style="text-align: center;">{{pago.dia_preferido}} </td>
+                <td style="text-align: left;">{{pago.dia_preferido}} {{ pago.fecha_preferente | date: 'dd/MM/yyyy' }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+
+
+
+        <div class="col-md-6">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th class="th-num-pago">No. de pago</th>
+                <th class="th-monto">Monto pagado</th>
+                <th class="th-vencimiento">Fecha de pago</th>
+                <th class="th-dia-cliente">Metodo de pago</th>
+                <th class="th-pagado">Cobrador</th>
+                <th class="th-pagado">Tipo pago</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let payment of payments; let i = index;">
+                <td style="text-align: center;">{{ i + 1 }}</td>
+                <td style="text-align: right;">{{ payment.amount }}</td>
+                <td style="text-align: left;">{{ payment.payment_date | date: 'dd/MM/yyyy' }}</td>
+                <td style="text-align: center;">{{payment.paymentMethod}} </td>
+                <td style="text-align: left;">{{ payment.cobrador }}</td>
+                <td style="text-align: left;">{{ payment?.tipo_pago === 'pago_inicial'?'Enganche':'Abono' }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+
+
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+  </div>
+</ng-template>
+<button class="btn btn-primary" #popupbtn id="popupbtn" (click)="open()"
+  [hidden]="!permissionService.hasPermission('pagos.nuevo')">Nuevo pago</button>

@@ -1,0 +1,131 @@
+<ng-template #content let-modal>
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title"></h4>
+        <h4 class="modal-title">{{modal_title}}</h4>
+        <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+
+
+
+    <div class="modal-body">
+
+        <div class="row">
+            <div class="col-md-12">
+                <ngx-datatable [rows]="images" [rowHeight]="'100%'" class="bootstrap core-bootstrap"
+                    [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="50" [scrollbarH]="true">
+
+                    <ngx-datatable-column [width]="30" name="#" [sortable]="false">
+                        <ng-template let-rowIndex="rowIndex" let-row="row" ngx-datatable-cell-template>
+                            {{ rowIndex + 1 }}
+                        </ng-template>
+                    </ngx-datatable-column>
+
+                    <ngx-datatable-column name="Descripción" [flexGrow]="4">
+                        <ng-template let-row="row" [width]="350" ngx-datatable-cell-template>
+                            <p class="text-wrap text-break">{{ row.descripcion }}</p>
+                        </ng-template>
+                    </ngx-datatable-column>
+
+                    <ngx-datatable-column name="Imagen" [width]="80" [flexGrow]="3">
+                        <ng-template let-row="row" ngx-datatable-cell-template>
+                            <img class="img-fluid rounded border" [src]="urlApi + '/product-images/' + row.id_pimage"
+                                style="max-width:80px; max-height:80px; object-fit: cover;">
+                        </ng-template>
+                    </ngx-datatable-column>
+
+                    <ngx-datatable-column name="Principal" [width]="70" [flexGrow]="2">
+                        <ng-template let-row="row" ngx-datatable-cell-template>
+                            <span *ngIf="row.is_main">Sí</span>
+                            <span *ngIf="!row.is_main">No</span>
+                        </ng-template>
+                    </ngx-datatable-column>
+
+                    <ngx-datatable-column name="Acciones" [width]="50" [sortable]="false">
+                        <ng-template let-row="row" let-i="rowIndex" ngx-datatable-cell-template>
+                            <button class="btn btn-sm btn-danger" (click)="deleteImage(row.id_pimage)">Eliminar</button>
+                        </ng-template>
+                    </ngx-datatable-column>
+
+                </ngx-datatable>
+
+
+
+
+            </div>
+
+        </div>
+
+
+        <form [formGroup]="imagenesForm" (ngSubmit)="ReactiveImagesFormOnSubmit()">
+            <div formArrayName="imagenes">
+                <div class="row mb-3" *ngFor="let img of imagenes.controls; let i = index" [formGroupName]="i">
+
+                    <!-- URL (se puede llenar automáticamente al subir archivo, o manual si quieres dar link) -->
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Imagen</label>
+                            <div class="custom-file">
+                                <input type="file" class="custom-file-input" (change)="onFileChange($event, i)"
+                                    accept="image/*">
+                                <label class="custom-file-label">
+                                    {{ imagenes.value[i]?.fileName || 'Seleccionar archivo' }}
+                                </label>
+                            </div>
+                            <div class="mt-2 text-center" *ngIf="imagenes.value[i]?.preview">
+                                <img [src]="imagenes.value[i].preview" alt="Previsualización" class="img-fluid rounded"
+                                    style="max-width: 120px; max-height: 120px;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea class="form-control" formControlName="descripcion" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Imagen principal -->
+                    <div class="col-md-2 d-flex align-items-center">
+                        <div class="form-group">
+                            <label class="d-block">Principal</label>
+                            <input type="checkbox" formControlName="is_main" class="form-check-input ml-2">
+                        </div>
+                    </div>
+
+                    <!-- Estatus -->
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label>Estatus</label>
+                            <select class="form-control" formControlName="estatus">
+                                <option [value]="1">Activo</option>
+                                <option [value]="0">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Botones de control -->
+                <div class="mb-2">
+                    <button type="button" class="btn btn-success btn-sm mr-2" (click)="addImagen()"
+                        [disabled]="imagenes.length >= 10">
+                        + Agregar Imagen
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" (click)="removeImagen()"
+                        [disabled]="imagenes.length <= 1">
+                        - Eliminar Última
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-footer mt-2">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+        </form>
+
+    </div>
+</ng-template>

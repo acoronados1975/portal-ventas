@@ -1,0 +1,78 @@
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">{{ modal_title }}</h4>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+
+  <div #pdfContent>
+    <div class="modal-body">
+      <form [formGroup]="ReactiveXYForm" (ngSubmit)="RReactiveXYFormOnSubmit()">
+
+        <!-- 🗂️ Listado de campos para capturar coordenadas -->
+        <div class="card">
+          <div class="card-header">
+            <strong>Coordenadas de Campos</strong>
+          </div>
+          <div class="card-body">
+            <table class="table table-bordered table-sm">
+              <thead>
+                <tr>
+                  <th>Campo</th>
+                  <th>X</th>
+                  <th>Y</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Cuenta</td>
+                  <td><input type="number" formControlName="cuenta_x" class="form-control"></td>
+                  <td><input type="number" formControlName="cuenta_y" class="form-control"></td>
+                </tr>
+                <tr>
+                  <td>Folio</td>
+                  <td><input type="number" formControlName="folio_x" class="form-control"></td>
+                  <td><input type="number" formControlName="folio_y" class="form-control"></td>
+                </tr>
+                <tr>
+                  <td>Vendedor</td>
+                  <td><input type="number" formControlName="vendedor_x" class="form-control"></td>
+                  <td><input type="number" formControlName="vendedor_y" class="form-control"></td>
+                </tr>
+                <tr>
+                  <td>Nombre</td>
+                  <td><input type="number" formControlName="nombre_x" class="form-control"></td>
+                  <td><input type="number" formControlName="nombre_y" class="form-control"></td>
+                </tr>
+                <tr>
+                  <td>Dirección</td>
+                  <td><input type="number" formControlName="direccion_x" class="form-control"></td>
+                  <td><input type="number" formControlName="direccion_y" class="form-control"></td>
+                </tr>
+                <tr>
+                  <td>Teléfono</td>
+                  <td><input type="number" formControlName="telefono_x" class="form-control"></td>
+                  <td><input type="number" formControlName="telefono_y" class="form-control"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Botones de acción -->
+  <div class="col-12 mt-3">
+    <div class="form-group">
+      <button type="button" class="btn btn-primary" (click)="generarPDF(pdfContent)">Generar PDF</button>
+      <button type="button" class="btn btn-success" (click)="generarPDFXY(pdfContent)">Generar PDF XY</button>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+  </div>
+</ng-template>

@@ -1,0 +1,135 @@
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">{{ modal_title }}</h4>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+
+  <div class="modal-body">
+    <form [formGroup]="ReactiveRolForm" (ngSubmit)="ReactiveBDFormOnSubmit()">
+      <div class="row">
+        <!-- Nombre del rol -->
+        <div class="col-lg-12">
+          <div class="form-group">
+            <label for="nombre_rol">Nombre rol</label>
+            <input type="text" id="nombre_rol" formControlName="nombre_rol" placeholder="Administrador, vendedor, etc."
+              class="form-control"
+              [ngClass]="{ 'is-invalid': ReactiveRolFormSubmitted && ReactiveBDForm.nombre_rol.errors }" />
+            <div *ngIf="ReactiveRolFormSubmitted && ReactiveBDForm.nombre_rol.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm.nombre_rol.errors.required">El nombre es requerido</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Descripción del rol -->
+        <div class="col-lg-12">
+          <div class="form-group">
+            <label for="descripcion">Descripción</label>
+            <input type="text" id="descripcion" formControlName="descripcion"
+              placeholder="Este rol es para el administrador que tiene acceso a todas las funciones del sistema."
+              class="form-control"
+              [ngClass]="{ 'is-invalid': ReactiveRolFormSubmitted && ReactiveBDForm.descripcion.errors }" />
+            <div *ngIf="ReactiveRolFormSubmitted && ReactiveBDForm.descripcion.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm.descripcion.errors.required">La descripción es requerida</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Permisos -->
+        <!-- <div class="col-lg-12">
+          <div class="form-group">
+            <label>Permisos</label>
+            <div formArrayName="permisosSeleccionados">
+              <div *ngFor="let permiso of permisos; let i = index">
+                <div class="form-check">
+                  <input type="checkbox"
+                         class="form-check-input"
+                         [id]="'permiso_' + permiso.id_per"
+                         (change)="onCheckboxChange($event, permiso)"
+                         [checked]="permisosFormArray.value.includes(permiso.id_per)" />
+                  <label class="form-check-label" [for]="'permiso_' + permiso.id_per">
+                    {{ permiso.nombre_permiso }}
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="ReactiveRolFormSubmitted && permisosFormArray.length === 0" class="text-danger">
+              Debes seleccionar al menos un permiso
+            </div>
+          </div>
+        </div> -->
+
+        <div class="col-lg-12">
+          <div class="form-group">
+            <label>Permisos</label>
+            <div formArrayName="permisosSeleccionados">
+              <ng-container *ngFor="let permiso of permisos">
+
+                <!-- Módulo -->
+                <div class="form-check">
+                  <hr>
+                  <input type="checkbox" class="form-check-input" [id]="'permiso_' + permiso.id_per"
+                    (change)="onCheckboxChange($event, permiso)"
+                    [checked]="permisosFormArray.value.includes(permiso.id_per)" />
+                  <label class="form-check-label fw-bold" [for]="'permiso_' + permiso.id_per">
+                    {{ permiso.nombre_permiso }}
+                  </label>
+                </div>
+
+                <!-- Grupos dentro del módulo -->
+                <div class="ms-3" *ngFor="let grupo of permiso.children">
+                  <div class="form-check">
+                    <input type="checkbox" class="form-check-input" [id]="'permiso_' + grupo.id_per"
+                      (change)="onCheckboxChange($event, grupo)"
+                      [checked]="permisosFormArray.value.includes(grupo.id_per)" />
+                    <label class="form-check-label text-primary" [for]="'permiso_' + grupo.id_per">
+                      {{ grupo.nombre_permiso }}
+                    </label>
+                  </div>
+
+                  <!-- Acciones dentro del grupo -->
+                  <div class="ms-4" *ngFor="let accion of grupo.children">
+                    <div class="form-check acciones">
+                      <input type="checkbox" class="form-check-input" [id]="'permiso_' + accion.id_per"
+                        (change)="onCheckboxChange($event, accion)"
+                        [checked]="permisosFormArray.value.includes(accion.id_per)" />
+                      <label class="form-check-label text-muted" [for]="'permiso_' + accion.id_per">
+                        {{ accion.nombre_permiso }}
+                      </label>
+                    </div>
+                  </div>
+
+                </div>
+
+              </ng-container>
+            </div>
+
+            <div *ngIf="ReactiveRolFormSubmitted && permisosFormArray.length === 0" class="text-danger">
+              Debes seleccionar al menos un permiso
+            </div>
+          </div>
+        </div>
+
+
+
+
+
+
+        <!-- Botón guardar -->
+        <div class="col-12">
+          <div class="form-group">
+            <button class="btn btn-primary" rippleEffect>Guardar</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+  </div>
+</ng-template>
+
+<!-- Botón para abrir el modal -->
+<button class="btn btn-primary" id="popupbtn" (click)="open()">Nuevo rol</button>

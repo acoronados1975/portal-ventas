@@ -1,0 +1,113 @@
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title"></h4>
+    <h4 class="modal-title">{{my_modal_title}}</h4>
+    <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="ReactiveEmpDetailsForm" (ngSubmit)="ReactiveUDFormOnSubmit()">
+      <h6 class="mb-2">Datos del aval</h6>
+      <div class="row">
+
+        <div class="col-md-12">
+          <div class="form-group">
+            <label for="id_usuario">Cliente</label>
+            <ng-select [items]="clientes" bindLabel="fullName" [loading]="selectBasicLoading" bindValue="id_usuario"
+              formControlName="id_usuario" id="id_usuario"
+              [ngClass]="{ 'is-invalid': ReactiveUDFormSubmitted && ReactiveUDForm.id_usuario.errors }">
+              <ng-template ng-label-tmp let-item="item">
+                {{item.fullName }}
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                {{item.fullName }}
+              </ng-template>
+            </ng-select>
+            <div *ngIf="ReactiveUDFormSubmitted && ReactiveUDForm.id_usuario.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveUDForm.id_usuario.errors.required">El cliente es obligatorio.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="form-group">
+            <label for="nombre">Nombre aval</label>
+            <input type="text" id="nombre" formControlName="nombre" placeholder="Luis Ernesto" class="form-control"
+              [ngClass]="{ 'is-invalid': ReactiveUDFormSubmitted && ReactiveUDForm.nombre.errors }" />
+            <div *ngIf="ReactiveUDFormSubmitted && ReactiveUDForm.nombre.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveUDForm.nombre.errors.required">El nombre del empleado es requerido</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="form-group">
+            <label for="UDAp">Primer apellido</label>
+            <input type="text" id="UDAp" formControlName="primer_apellido" placeholder="González" class="form-control"
+              [ngClass]="{ 'is-invalid': ReactiveUDFormSubmitted && ReactiveUDForm.primer_apellido.errors }" />
+            <div *ngIf="ReactiveUDFormSubmitted && ReactiveUDForm.primer_apellido.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveUDForm.primer_apellido.errors.required">El primer apellido del empleado es requerido
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label for="UDAm">Segundo apellido</label>
+            <input type="text" id="UDAm" formControlName="segundo_apellido" placeholder="López" class="form-control" />
+            <div *ngIf="ReactiveUDFormSubmitted && ReactiveUDForm.segundo_apellido.errors" class="invalid-feedback">
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="form-group">
+            <label for="UDTel">Teléfono</label>
+            <input type="text" id="UDTel" formControlName="telefono" minlength="10" maxlength="10"
+              placeholder="4773452376" class="form-control" (keypress)="keyPressNumbers($event)"
+              [ngClass]="{ 'is-invalid': ReactiveUDFormSubmitted && ReactiveUDForm.telefono.errors }" />
+            <div *ngIf="ReactiveUDFormSubmitted && ReactiveUDForm.telefono.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveUDForm.telefono.errors.required">El teléfono es requerido</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="form-group">
+            <label for="UDDireccion">Dirección</label>
+            <input type="text" id="UDDireccion" formControlName="direccion" placeholder="Lazaro Cardenas"
+              class="form-control"
+              [ngClass]="{ 'is-invalid': ReactiveUDFormSubmitted && ReactiveUDForm.direccion.errors }" />
+            <div *ngIf="ReactiveUDFormSubmitted && ReactiveUDForm.direccion.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveUDForm.direccion.errors.required">La dirección del aval es requerida</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="form-group">
+            <label for="UDRelacion">Relación con el cliente</label>
+            <input type="text" id="UDRelacion" formControlName="relacion" placeholder="Lazaro Cardenas"
+              class="form-control"
+              [ngClass]="{ 'is-invalid': ReactiveUDFormSubmitted && ReactiveUDForm.relacion.errors }" />
+            <div *ngIf="ReactiveUDFormSubmitted && ReactiveUDForm.relacion.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveUDForm.relacion.errors.required">La relació con el cliente es requerida</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="form-group">
+            <button class="btn btn-primary" rippleEffect>Guardar</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+  </div>
+
+</ng-template>
+<button class="btn btn-primary" #popupbtn id="popupbtn" (click)="open()" [hidden]="!permissionService.hasPermission('avales.nuevo')">Nuevo aval</button>

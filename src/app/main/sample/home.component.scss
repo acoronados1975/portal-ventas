@@ -1,0 +1,59 @@
+@import '@core/scss/base/pages/dashboard-ecommerce.scss';
+@import '@core/scss/base/plugins/charts/chart-apex.scss';
+@import '@core/scss/angular/libs/toastr.component.scss';
+@import '@core/scss/angular/libs/datatables.component.scss';
+@import '@core/scss/base/pages/app-user.scss';
+.datatable-scroll {
+  width: auto !important;
+}
+
+// Earning Chart Tooltip
+#earnings-donut-chart {
+  .apexcharts-tooltip {
+    &.apexcharts-theme-dark {
+      background: rgba($black, 0.8) !important;
+    }
+  }
+}
+
+.text-end {
+  text-align: right !important;
+}
+
+.rep1_cifra{
+  text-align: center;
+}
+
+.color_ind{
+  color: rgb(220, 20, 20);
+}
+
+.total{
+
+  text-align: right;
+  font-weight: bold;
+}
+
+.backcolr{
+  background-color: white;
+}
+
+.seccion{
+  margin-top: 20px;
+}
+
+.span_desc {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: normal;
+  color: #555;
+  background-color: #f0f0f0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  display: inline-block;
+}
+
+:host ::ng-deep .ngx-datatable .align-right {
+  text-align: right !important;
+}

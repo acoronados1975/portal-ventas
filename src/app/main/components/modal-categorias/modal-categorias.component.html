@@ -1,0 +1,63 @@
+<ng-template #content let-modal>
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title"></h4>
+          <h4 class="modal-title">{{modal_title}}</h4>
+          <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="ReactiveBrandForm" (ngSubmit)="ReactiveCATFormOnSubmit()">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="nombre_categoria">Categoría</label>
+                  <input
+                    type="text"
+                    id="nombre_categoria"
+                    formControlName="nombre_categoria"
+                    placeholder="Colchones Antiestrés"
+                    class="form-control"
+                    [ngClass]="{ 'is-invalid': ReactiveCategoriaFormSubmitted && ReactiveBDForm.nombre_categoria.errors }"
+                  />
+                  <div *ngIf="ReactiveCategoriaFormSubmitted && ReactiveBDForm.nombre_categoria.errors" class="invalid-feedback">
+                    <div 
+                    *ngIf="ReactiveBDForm.nombre_categoria.errors.required"
+                    >El nombre es requerido</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="descripcion_categoria">Descripción</label>
+                  <input
+                    type="text"
+                    id="descripcion_categoria"
+                    formControlName="descripcion_categoria"
+                    placeholder="Incluyen tecnologías que ayudan a reducir la estática del cuerpo para un descanso más profundo."
+                    class="form-control"
+                    [ngClass]="{ 'is-invalid': ReactiveCategoriaFormSubmitted && ReactiveBDForm.descripcion_categoria.errors }"
+                  />
+                  <div *ngIf="ReactiveCategoriaFormSubmitted && ReactiveBDForm.descripcion_categoria.errors" class="invalid-feedback">
+                    <div 
+                    *ngIf="ReactiveBDForm.descripcion_categoria.errors.required"
+                    >La descripción es requerida</div>
+                  </div>
+                </div>
+              </div>
+          
+
+              <div class="col-12">
+                <div class="form-group">
+                  <button class="btn btn-primary" rippleEffect>Guardar</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+        </div>
+    </ng-template>
+    <button class="btn btn-primary" #popupbtn id="popupbtn" (click)="open()" [hidden]="!permissionService.hasPermission('categorias.nueva')">Nueva categoría</button>

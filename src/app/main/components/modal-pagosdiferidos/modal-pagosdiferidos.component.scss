@@ -1,0 +1,51 @@
+@import '@core/scss/angular/libs/form-wizard.component.scss';
+@import '@core/scss/angular/libs/toastr.component.scss';
+@import '@core/scss/angular/libs/select.component.scss';
+.errormessage{
+    color: red;
+}
+
+.sucessmessage{
+    color: green;
+}
+
+.iva{
+    font-size:large;
+    font-weight: bolder;
+}
+
+.mi-modal-personalizado .modal-dialog {
+  max-width: 1200px; /* por ejemplo */
+  width: 90%;
+}
+
+.th-num-pago {
+  width: 100px;
+  background-color: #f8d7da; /* rojo claro de alerta Bootstrap */
+}
+
+.th-monto {
+  width: 150px;
+  background-color: #d4edda; /* verde claro de success */
+}
+
+.th-vencimiento {
+  width: 200px;
+  background-color: #cce5ff; /* azul claro info */
+}
+
+.th-dia-cliente {
+  width: 250px;
+  background-color: #fff3cd; /* amarillo claro warning */
+}
+
+.th-fecha-preferente {
+  width: 200px;
+  background-color: #e2e3e5 !important; /* gris claro secondary */
+}
+
+
+table.pagos_view tbody td{
+    text-align: right !important;
+}
+

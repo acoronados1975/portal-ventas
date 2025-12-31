@@ -1,0 +1,421 @@
+<ng-template #content let-modal>
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title"></h4>
+        <h4 class="modal-title">{{modal_title}}</h4>
+        <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="content-container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Datos de la venta</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Clave venta</th>
+                                    <th>Fecha de la venta</th>
+                                    <th>Dirección envio</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: justify;">{{items?.id_venta}}</td>
+                                    <td style="text-align: justify;">{{items?.fecha | date: 'dd/MM/yyyy' }}</td>
+                                    <td style="text-align: justify;">{{items?.direccion_envio}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Datos de la cuenta</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>No. de cuenta</th>
+                                    <th>Límite de crédito</th>
+                                    <th>Estatus</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: justify;">{{items?.cuentaCliente?.folio}}</td>
+                                    <td style="text-align: justify;">{{items?.cuentaCliente?.numero_cuenta}}</td>
+                                    <td style="text-align: justify;">{{ items?.cuentaCliente?.limite_credito |
+                                        currency:'MXN':'symbol':'1.2-2':'es-MX' }}</td>
+                                    <td style="text-align: justify;">{{
+                                        (items?.cuentaCliente?.estatus==1)?'Activa':'Inactiva'}}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Datos del cliente</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Domicilio</th>
+                                    <th>Número Int.</th>
+                                    <th>Número Ext.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: justify;">{{items?.usuarios?.fullName}}</td>
+                                    <td style="text-align: justify;">{{items?.usuarios?.domicilio}}</td>
+                                    <td style="text-align: justify;">{{items?.usuarios?.numero_int}}</td>
+                                    <td style="text-align: justify;">{{items?.usuarios?.numero_ext}}</td>
+                                </tr>
+                                <tr>
+                                    <th>CURP</th>
+                                    <th>RFC</th>
+                                    <th>Email</th>
+                                    <th>WhatsApp</th>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: justify;">{{items?.usuarios?.curp}}</td>
+                                    <td style="text-align: justify;">{{items?.usuarios?.rfc}}</td>
+                                    <td style="text-align: justify;">{{items?.usuarios?.email}}</td>
+                                    <td style="text-align: justify;">{{items?.usuarios?.whatsapp}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Aval</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th style="width: 150px;">Nombre</th>
+                                    <th style="width: 150px;">Teléfono</th>
+                                    <th style="width: 150px;">Dirección</th>
+                                    <th style="width: 150px;">Parentesco</th>
+                                    <th style="width: 150px;">Estatus</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let aval of items?.usuarios?.avales">
+                                    <td style="text-transform: capitalize; text-align: left;">
+                                        {{ aval.nombreCompleto }}
+                                    </td>
+                                    <td style="text-align: right;">
+                                        {{ aval.telefono }}
+                                    </td>
+                                    <td style="text-align: justify;">
+                                        {{ aval.direccion }}
+                                    </td>
+                                    <td style="text-align: justify;">
+                                        {{ aval.relacion }}
+                                    </td>
+                                    <td style="text-align: justify;">
+                                        {{ aval.estatus == 0 ? 'Inactivo' : 'Activo' }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Datos del vendedor</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Domicilio</th>
+                                    <th>Número Int.</th>
+                                    <th>Número Ext.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: justify;">{{items?.vendedor?.fullName}}</td>
+                                    <td style="text-align: justify;">{{items?.vendedor?.Domicilio}}</td>
+                                    <td style="text-align: justify;">{{items?.vendedor?.numero_int}}</td>
+                                    <td style="text-align: justify;">{{items?.vendedor?.numero_ext}}</td>
+                                </tr>
+                                <tr>
+                                    <th>CURP</th>
+                                    <th>RFC</th>
+                                    <th>Email</th>
+                                    <th>WhatsApp</th>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: justify;">{{items?.vendedor?.curp}}</td>
+                                    <td style="text-align: justify;">{{items?.vendedor?.rfc}}</td>
+                                    <td style="text-align: justify;">{{items?.vendedor?.email}}</td>
+                                    <td style="text-align: justify;">{{items?.vendedor?.whatsApp}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Cargos / Bonificaciones</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th style="width: 150px;">Tipo</th>
+                                    <th style="width: 150px;">Monto</th>
+                                    <th>Descripción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let concepto of items?.conceptos">
+                                    <td style="text-transform: capitalize; text-align: center;">
+                                        {{ concepto.tipo }}
+                                    </td>
+                                    <td style="text-align: right;">
+                                        {{ concepto.monto | currency:'MXN':'symbol':'1.2-2' }}
+                                    </td>
+                                    <td style="text-align: justify;">
+                                        {{ concepto.descripcion }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Detalle venta</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Producto</th>
+                                    <th>Descripción</th>
+                                    <th>Cantidad</th>
+                                    <th>P.Unitario</th>
+                                    <th>Descuento</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let detail of items?.ventaDetalle; let i = index;">
+                                    <td style="text-align: justify;">{{i + 1}}</td>
+                                    <td style="text-align: justify;">{{detail?.nombre_producto}}</td>
+                                    <td style="text-align: justify;">{{detail?.descripcion_producto}}</td>
+                                    <td style="text-align: justify;">{{detail?.cantidad}}</td>
+                                    <td style="text-align: right;">{{detail?.precio_unitario |
+                                        currency:'MXN':'symbol':'1.2-2':'es-MX'}}</td>
+                                    <td style="text-align: right;">{{detail?.descuento}}</td>
+                                    <td style="text-align: right;">{{ calcular(detail) }}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="6" style="text-align: right;">Subtotal</td>
+                                    <td style="text-align: right;">{{subtotal | number: '1.2-2'}}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="6" style="text-align: right;">IVA</td>
+                                    <td style="text-align: right;">{{iva}}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="6" style="text-align: right;">Total</td>
+                                    <td style="text-align: right;" class="bg-danger text-white">{{total}}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12"></div>
+                <div class="col-md-12">
+                    <table class="table table-bordered pagos_view">
+                        <thead>
+                            <th>Total venta</th>
+                            <th>Pago inicial / Enganche</th>
+                            <th>Total pagos / Abonos</th>
+                            <th>Total cargos</th>
+                            <th>Total bonificaciones</th>
+                            <th>Diferencia</th>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <h2>{{total}}</h2>
+                                </td>
+                                <td>
+                                    <h2>{{this.total_abonos_iniciales | currency:'MXN':'symbol':'1.2-2':'es-MX' }}</h2>
+                                </td>
+                                <td>
+                                    <h2>{{this.total_abonos_recurrentes | currency:'MXN':'symbol':'1.2-2':'es-MX' }}
+                                    </h2>
+                                </td>
+                                <td>
+                                    <h2>{{this.totalCargos | currency:'MXN':'symbol':'1.2-2':'es-MX' }}</h2>
+                                </td>
+                                <td>
+                                    <h2>{{this.totalBonificaciones | currency:'MXN':'symbol':'1.2-2':'es-MX' }}</h2>
+                                </td>
+                                <td class="{{clase}}">
+                                    <h2 class="color_1">{{diferencia | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</h2>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Pagos diferidos</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="th-num-pago">No. de pago</th>
+                                    <th class="th-monto">Monto a pagar</th>
+                                    <th class="th-vencimiento">Fecha de vencimiento pago</th>
+                                    <th class="th-dia-cliente">Día seleccionado por cliente para pagar</th>
+                                    <th class="th-fecha-preferente">Fecha preferente de pago</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let pago of items.pagosDiferido let i = index;"
+                                    [ngStyle]="i === getPagoMasCercanoHoy()? { 'background-color': '#ffe599', color: '#000' }: {}">
+                                    <td style="text-align: center;">{{ i+1 }}</td>
+                                    <td style="text-align: right;">{{ pago.monto_pago }}</td>
+                                    <td style="text-align: center;"> {{ pago.fecha_pago | date: 'dd/MM/yyyy' }}</td>
+                                    <td style="text-align: center;">{{pago.dia_preferido}} </td>
+                                    <td style="text-align: center;">{{pago.dia_preferido}} {{pago.fecha_preferente |
+                                        date:
+                                        'dd/MM/yyyy'}} </td>
+
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Pagos realizados</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="th-num-pago">No. de pago</th>
+                                    <th class="th-monto">Monto pagado</th>
+                                    <th class="th-vencimiento">Fecha de pago</th>
+                                    <th class="th-dia-cliente">Metodo de pago</th>
+                                    <th class="th-pagado">Cobrador</th>
+                                    <th class="th-pagado">Tipo pago</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let payment of items.payment let i = index;"
+                                    [ngClass]="{'initial-payment-row': payment?.tipo_pago === 'pago_inicial'}">
+                                    <td style="text-align: center;">{{ i + 1 }}</td>
+                                    <td style="text-align: right;">{{ payment?.amount }}</td>
+                                    <td style="text-align: left;">{{ payment?.payment_date | date: 'dd/MM/yyyy' }}</td>
+                                    <td style="text-align: center;">{{payment?.paymentMethod?.nombre }} </td>
+                                    <td style="text-align: left;">{{ payment?.cobrador?.fullName }}</td>
+                                    <td style="text-align: left;">{{ payment?.tipo_pago ===
+                                        'pago_inicial'?'Enganche':'Abono' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mt-1 p-1" style="width: 100%; overflow-x: auto">
+                        <div class="title-container bg-primary">
+                            <h4 style="color: whitesmoke;">Cargos / Bonificaciones</h4>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="th-num-pago">No.</th>
+                                    <th class="th-monto">Tipo</th>
+                                    <th class="th-vencimiento">Monto</th>
+                                    <th class="th-dia-cliente">Descripción</th>
+                                    <th class="th-dia-cliente">Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let concepto of items.conceptos let i = index;">
+                                    <td style="text-align: center;">{{ i + 1 }}</td>
+                                    <td style="text-align: right;">{{ concepto?.tipo === 'cargo'?'Cargo':'Bonificación'
+                                        }}</td>
+                                    <td style="text-align: left;">{{ concepto?.monto | number: '1.2-2' }}</td>
+                                    <td style="text-align: center;">{{concepto?.descripcion }} </td>
+                                    <td style="text-align: left;">{{ concepto?.concepto_date | date: 'dd/MM/yyyy' }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+    </div>
+</ng-template>

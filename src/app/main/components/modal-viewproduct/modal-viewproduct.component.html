@@ -1,0 +1,90 @@
+<ng-template #content let-modal>
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title"></h4>
+        <h4 class="modal-title">{{modal_title}}</h4>
+        <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="content-container">
+            <div class="row">
+                <div class="table-responsive mt-1 p-1">
+                    <table class="table table-striped table-bordered">
+                        <tbody>
+                            <tr>
+                                <th class="text-end">Nombre del producto</th>
+                                <td>{{ resultado.nombre_producto }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Descripción</th>
+                                <td>{{ resultado.descripcion_producto }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Categoría</th>
+                                <td>{{ resultado.nombre_categoria }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Marca</th>
+                                <td>{{ resultado.brand_nombre || 'Sin marca' }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Cantidad por unidad</th>
+                                <td>{{ resultado.cantidad_por_unidad }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Precio unitario</th>
+                                <td>{{ resultado.precio_unitario | currency:'MXN' }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Stock</th>
+                                <td>{{ resultado.stock }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Cantidad de unidades que se deben pedir</th>
+                                <td>{{ resultado.unidades_orden }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Stock mínimo</th>
+                                <td>{{ resultado.stock_minimo }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Atributos</th>
+                                <td>
+                                    <ul>
+                                        <li *ngFor="let attr of resultado.atributos">{{ attr }}</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Imágenes</th>
+                                <td>
+                                    <span *ngIf="resultado.productImage?.length; else sinImagen">
+                                        <div class="flex flex-wrap gap-4 justify-center">
+                                            <div *ngFor="let img of resultado.productImage"
+                                                class="p-2 border rounded-lg shadow-sm bg-gray-50">
+                                                <img [src]="getImageUrl(img.url)" [alt]="img.descripcion"
+                                                    class="w-32 h-32 object-cover rounded-md" />
+                                                <p class="text-sm text-justify text-gray-500 mt-2">{{ img.descripcion }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </span>
+                                    <ng-template #sinImagen>
+                                        <p class="text-center text-gray-500">No hay imágenes disponibles</p>
+                                    </ng-template>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+    </div>
+</ng-template>

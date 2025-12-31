@@ -1,0 +1,23 @@
+<div class="chat-window-root">
+    <div class="messages" #scrollContainer>
+        <div *ngFor="let m of messages" [ngClass]="m.from" class="message-row">
+            <div class="bubble" [class.loading]="m.loading">
+                <ng-container *ngIf="!m.loading; else loadingTpl">
+                    <div [innerHTML]="m.text | linebreak"></div>
+                </ng-container>
+                <ng-template #loadingTpl>
+                    <div class="dots"><span></span><span></span><span></span></div>
+                </ng-template>
+            </div>
+        </div>
+        <div *ngIf="typing" class="message-row ai">
+            <div class="bubble typing"><span class="typing-dot"></span> escribiendo...</div>
+        </div>
+    </div>
+
+    <div class="composer">
+        <input [(ngModel)]="input" (keyup.enter)="send()" placeholder="Escribe tu pregunta..." />
+        <button (click)="send()" [disabled]="sending">Enviar</button>
+    </div>
+
+</div>

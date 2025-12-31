@@ -1,0 +1,76 @@
+<ng-template #content let-modal>
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title"></h4>
+        <h4 class="modal-title">{{modal_title}}</h4>
+        <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="content-container">
+            <div class="row">
+                <div class="table-responsive mt-1 p-1">
+                    <table class="table table-striped table-bordered">
+                        <tbody>
+                            <tr>
+                                <th class="text-end">Nombre</th>
+                                <td>{{ resultado.nombre }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">RFC</th>
+                                <td>{{ resultado.rfc || 'Sin marca' }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">CURP</th>
+                                <td>{{ resultado.curp }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Teléfono</th>
+                                <td>{{ resultado.phoneNumber }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Whatsapp</th>
+                                <td>{{ resultado.whatsapp }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Correo electrónico</th>
+                                <td>{{ resultado.email }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Calle</th>
+                                <td>{{ resultado.domicilio }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Número exterior</th>
+                                <td>{{ resultado.numero_ext }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Número interior</th>
+                                <td>{{ resultado.numero_int }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">CP</th>
+                                <td>{{ resultado.cp }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Estado</th>
+                                <td>{{ resultado?.entidad_federativa }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Municipio</th>
+                                <td>{{ resultado?.municipio }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Colonia</th>
+                                <td>{{ resultado?.d_asenta }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+    </div>
+</ng-template>

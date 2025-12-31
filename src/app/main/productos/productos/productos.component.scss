@@ -1,0 +1,19 @@
+@import '@core/scss/angular/libs/datatables.component.scss';
+@import '@core/scss/base/pages/app-user.scss';
+@import '@core/scss/angular/libs/toastr.component.scss';
+.datatable-scroll {
+  width: auto !important;
+}
+
+.btn-action-container .btn {
+  /* Establece el ancho para que quepan 3 botones.
+     33.33% para 3 por fila, menos un margen si se requiere.
+     Aquí usamos calc() para el 33.33% y un margen de 4px a cada lado (8px total) */
+  width: calc(33.33% - 8px); /* 33.33% menos el margen */
+  
+  /* Márgenes para separar los botones */
+  margin: 4px; 
+  
+  /* Asegura que los botones se adapten al contenido (si son botones de ícono, serán cuadrados) */
+  min-width: unset; 
+}

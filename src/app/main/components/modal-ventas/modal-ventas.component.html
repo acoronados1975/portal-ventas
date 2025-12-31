@@ -1,0 +1,229 @@
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title"></h4>
+    <h4 class="modal-title">{{modal_title}}</h4>
+    <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="ReactiveVentaForm" (ngSubmit)="ReactiveBDFormOnSubmit()">
+      <div class="row">
+
+        <div class="col-md-2">
+          <div class="form-group">
+            <label for="fecha">Fecha de venta</label>
+            <input type="date" id="fecha" formControlName="fecha" placeholder="01/01/1980" class="form-control"
+              [ngClass]="{ 'is-invalid': ReactiveVentaFormSubmitted && ReactiveBDForm.fecha.errors }" />
+            <div *ngIf="ReactiveVentaFormSubmitted && ReactiveBDForm.fecha.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm.fecha.errors.required">La fecha de venta es
+                requerida</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="form-group">
+            <label for="id_usuario">Cliente</label>
+            <ng-select [items]="clientes" bindLabel="fullName" [loading]="selectBasicLoading" bindValue="id_usuario"
+              formControlName="id_usuario" id="id_usuario" (change)="onSelect($event)"
+              [ngClass]="{ 'is-invalid': ReactiveVentaFormSubmitted && ReactiveBDForm.id_usuario.errors }">
+              <ng-template ng-label-tmp let-item="item">
+                {{item.fullName }}
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                {{item.fullName }} <b>Total cuentas: {{item.totalCuentas }}</b>
+              </ng-template>
+            </ng-select>
+            <div *ngIf="ReactiveVentaFormSubmitted && ReactiveBDForm.id_usuario.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm.id_usuario.errors.required">El cliente es obligatorio.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-2">
+          <div class="form-group">
+            <label for="id_cuenta">Cuentas</label>
+            <ng-select [items]="cuentas" bindLabel="cuenta_folio" [loading]="selectBasicLoading" bindValue="id_cuenta"
+              formControlName="id_cuenta" id="id_cuenta"
+              [ngClass]="{ 'is-invalid': ReactiveVentaFormSubmitted && ReactiveBDForm.id_cuenta.errors }">
+              <ng-template ng-label-tmp let-item="item">
+                {{item.cuenta_folio }}
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                {{item.cuenta_folio }}
+              </ng-template>
+            </ng-select>
+            <div *ngIf="ReactiveVentaFormSubmitted && ReactiveBDForm.id_cuenta.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm.id_cuenta.errors.required">La cuenta es requerida.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="form-group">
+            <label for="direccion_envio">Dirección de envio</label>
+            <input type="text" id="direccion_envio" formControlName="direccion_envio"
+              placeholder="Av López Mateos 528, col. Centro" class="form-control"
+              [ngClass]="{ 'is-invalid': ReactiveVentaFormSubmitted && ReactiveBDForm.direccion_envio.errors }" />
+            <div *ngIf="ReactiveVentaFormSubmitted && ReactiveBDForm.direccion_envio.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm.direccion_envio.errors.required">La dirección de envio es requerida</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label for="id_vendedor">Vendedor</label>
+            <ng-select [items]="operativos" bindLabel="fullName" [loading]="selectBasicLoading" bindValue="id_usuario"
+              formControlName="id_vendedor" id="id_vendedor"
+              [ngClass]="{ 'is-invalid': ReactiveVentaFormSubmitted && ReactiveBDForm.id_vendedor.errors }">
+              <ng-template ng-label-tmp let-item="item">
+                {{item.fullName }}
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                {{item.fullName }}
+              </ng-template>
+            </ng-select>
+            <div *ngIf="ReactiveVentaFormSubmitted && ReactiveBDForm.id_vendedor.errors" class="invalid-feedback">
+              <div *ngIf="ReactiveBDForm.id_vendedor.errors.required">El vendedor es obligatorio.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-4">
+          <div class="form-group iva">
+            <span>IVA aplicado: </span>
+            <span> {{parametros?.iva}} %</span>
+          </div>
+        </div>
+
+      </div>
+      <div class="row">
+        <div class="col-12">
+          <core-card-snippet>
+            <h6 class="card-title">Productos</h6>
+            <div class="card-body">
+              <form action="#" class="invoice-repeater">
+
+                <div *ngFor="let item of items; let i = index" @heightIn>
+                  <div class="row d-flex align-items-end">
+                    <div class="col-md-1 col-1">
+                      <div class="form-group">
+                        <label for="id_producto{{ i }}">Clave</label>
+                        <input type="text" class="form-control" [(ngModel)]="item.id_producto" name="id_producto{{ i }}"
+                          id="id_producto{{ i }}" placeholder="#" readonly />
+                      </div>
+                    </div>
+
+                    <div class="col-md-3 col-3">
+                      <div class="form-group">
+                        <label for="nombre_producto{{ i }}">Producto</label>
+                        <input type="text" class="form-control" [(ngModel)]="item.nombre_producto"
+                          name="nombre_producto{{ i }}" id="nombre_producto{{ i }}" placeholder="#" />
+                      </div>
+                    </div>
+
+                    <div class="col-md-1 col-1">
+                      <div class="form-group">
+                        <label for="cantidad{{ i }}">Cantidad</label>
+                        <select class="form-control" (change)="calcula_subtotal($event, i)" name="cantidad{{ i }}"
+                          id="cantidad{{ i }}" [(ngModel)]="item.cantidad">
+                          <option *ngFor="let item of cantidad" [value]="item.id">{{ item.cantidad }}</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="col-md-2 col-2">
+                      <div class="form-group">
+                        <label for="precio_unitario{{ i }}">Precio Unitario</label>
+                        <input type="text" class="form-control" [(ngModel)]="item.precio_unitario" (blur)="calcula_subtotal($event, i)"
+                          (ngModelChange)="validarPrecioUnitario(item)" name="precio_unitario{{ i }}"
+                          id="precio_unitario{{ i }}" placeholder="" />
+                      </div>
+                    </div>
+
+                    <div class="col-md-1 col-1">
+                      <div class="form-group">
+                        <label for="descuento{{ i }}">Descuento</label>
+                        <input type="text" class="form-control" (blur)="calcula_subtotal($event, i)"
+                          (keypress)="keyPressNumbers($event)" [(ngModel)]="item.descuento" name="descuento{{ i }}"
+                          id="descuento{{ i }}" placeholder="" />
+                      </div>
+                    </div>
+
+                    <div class="col-md-2 col-2">
+                      <div class="form-group">
+                        <label for="subtotal{{ i }}">Subtotal</label>
+                        <input type="text" class="form-control" name="subtotal{{ i }}" id="subtotal{{ i }}"
+                          placeholder="" readonly />
+                      </div>
+                    </div>
+
+                    <div class="col-md-2 col-2 mb-50">
+                      <div class="form-group">
+                        <button class="btn btn-outline-danger text-nowrap px-1" (click)="deleteItem(i)" rippleEffect>
+                          <i data-feather="x" class="mr-25"></i>
+                          <span>Eliminar</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <hr />
+                </div>
+              </form>
+              <div class="row total">
+                Total: {{this.total  | currency:'MXN':'symbol':'1.2-2'}}
+              </div>
+              <div class="row">
+
+                <div class="col-md-8">
+                  <div class="form-group">
+
+                    <ng-select [items]="products" bindLabel="nombre_visual" [loading]="selectBasicLoading"
+                      bindValue="id_producto" formControlName="id_producto" id="id_producto">
+                      <ng-template ng-label-tmp let-item="item">
+                        {{item.nombre_visual }}
+                      </ng-template>
+                      <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                        {{item.nombre_visual }}
+                      </ng-template>
+                    </ng-select>
+                    <div>
+                      <span class="products" [hidden]="message">Seleccione un producto</span>
+                      <span class="products" [hidden]="message2">Cada producto seleccionado debe tener una cantidad!</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+
+                    <button class="btn btn-icon btn-success" type="button" (click)="addItem()" rippleEffect>
+                      <i data-feather="plus" class="mr-25"></i>
+                      <span>Agregar producto</span>
+                    </button>
+                  </div>
+
+                </div>
+
+              </div>
+            </div>
+          </core-card-snippet>
+        </div>
+
+        <div class="col-12">
+          <div class="form-group">
+            <button class="btn btn-primary" rippleEffect>Guardar</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+  </div>
+</ng-template>
+<button class="btn btn-primary" #popupbtn id="popupbtn" (click)="open()" [hidden]="!permissionService.hasPermission('venta.nueva')">Nueva venta</button>

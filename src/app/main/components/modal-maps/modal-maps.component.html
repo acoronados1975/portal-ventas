@@ -1,0 +1,43 @@
+<ng-template #content let-modal>
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title"></h4>
+        <h4 class="modal-title">{{modal_title}}</h4>
+        <button type="button" #closebtn class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <section id="google-maps-basic">
+            <div class="row">
+                <div class="col-12">
+                    <core-card-snippet>
+                        <h4 class="card-title">Oficinas</h4>
+                        <div class="card-body">
+                            <!-- Google Maps Basic Component -->
+
+                            <google-map [height]="'400px'" [width]="'100%'" [center]="center" [zoom]="zoom">
+
+                                <map-marker *ngFor="let markerPosition of markers; let i = index" #marker
+                                    [position]="markerPosition" (mapClick)="openInfo(marker, i)">
+                                </map-marker>
+
+                                <map-info-window>
+                                    <b>{{ selectedMarkerInfo?.title }}</b><br>
+                                    Lat: {{ selectedMarkerInfo?.position.lat | number:'1.5-5' }}<br>
+                                    Lng: {{ selectedMarkerInfo?.position.lng | number:'1.5-5' }}
+                                </map-info-window>
+
+                            </google-map>
+
+                            <!--/ Google Maps Basic Component -->
+                        </div>
+                    </core-card-snippet>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-dark" (click)="modal.dismiss('Cross click')">Cerrar</button>
+    </div>
+</ng-template>

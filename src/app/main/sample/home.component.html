@@ -1,0 +1,552 @@
+<div class="content-wrapper container-xxl p-0">
+  <div class="content-body">
+    <!-- content-header component -->
+    <app-content-header [contentHeader]="contentHeader"></app-content-header>
+
+    <!-- Basic Alerts start -->
+    <section id="home-page" [hidden]="!permissionService.hasPermission('tablero_module')">
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title">Ventas realizadas durante las últimas 5 semanas</h4>
+            </div>
+            <apx-chart [series]="chartOptions.series" [chart]="chartOptions.chart" [xaxis]="chartOptions.xaxis"
+              [title]="chartOptions.title" [dataLabels]="chartOptions.dataLabels"
+              [plotOptions]="chartOptions.plotOptions" [colors]="chartOptions.colors"></apx-chart>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title">Pronóstico de cobranza durante las próximas 5 semanas</h4>
+              <span class="span_desc">Para visualizar el pronóstico de cobranza debe parcializar las ventas</span>
+            </div>
+            <div id="chart">
+              <apx-chart [series]="chartOptionsPronostico.series" [chart]="chartOptionsPronostico.chart"
+                [xaxis]="chartOptionsPronostico.xaxis" [dataLabels]="chartOptionsPronostico.dataLabels"
+                [grid]="chartOptionsPronostico.grid" [stroke]="chartOptionsPronostico.stroke"
+                [title]="chartOptionsPronostico.title" [colors]="chartOptionsPronostico.colors"></apx-chart>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title">Comparativa: Pronóstico de cobranza vs pagos recibidos</h4>
+            </div>
+            <div id="chart" *ngIf="ChartOptionsComparative">
+              <div class="card p-2">
+                <apx-chart [series]="ChartOptionsComparative.series" [chart]="ChartOptionsComparative.chart"
+                  [xaxis]="ChartOptionsComparative.xaxis" [dataLabels]="ChartOptionsComparative.dataLabels"
+                  [stroke]="ChartOptionsComparative.stroke" [markers]="ChartOptionsComparative.markers"
+                  [title]="ChartOptionsComparative.title" [yaxis]="ChartOptionsComparative.yaxis"
+                  [tooltip]="ChartOptionsComparative.tooltip"></apx-chart>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row seccion">
+        <h1>Reporte: Comparativa pagos diferidos vs pagos realizados</h1>
+      </div>
+      <div class="row">
+        <div class="col-md-6 col-12">
+          <div class="d-flex justify-content-between align-items-center m-1">
+            <label class="d-flex align-items-center">Ver
+              <select class="form-control mx-25" [(ngModel)]="basicSelectedOption">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+              registros</label>
+          </div>
+        </div>
+        <div class="col-md-6 col-12 d-flex justify-content-md-end">
+          <div class="d-flex align-items-center justify-content-end pr-1 pb-1 pl-1 pl-md-0 pb-md-0">
+            <label class="d-flex align-items-center">Buscar
+              <input type="text" style="padding:8px;margin:15px auto;width:200px;" placeholder="Texto a buscar.."
+                (keyup)="updateFilterGrid($event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="border-top" style="margin-bottom: 1rem !important;"></div>
+      <div class="row">
+        <button class="btn btn-success" style="margin-left:20px" (click)="generateExcelGrid()">Exportar a Excel</button>
+      </div>
+
+      <div class="row">
+        <div class="col-12 backcolr">
+          <ngx-datatable [rows]="comparativaDiferidosPayments" [rowHeight]="'100%'" class="bootstrap core-bootstrap"
+            [limit]="10" [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="50" [scrollbarH]="true"
+            [limit]="basicSelectedOption">
+            <ngx-datatable-column [width]="50" [sortable]="false" [canAutoResize]="false" [draggable]="false"
+              [resizeable]="false" name="#" [flexGrow]="0.5">
+              <ng-template let-rowIndex="rowIndex" let-row="row" ngx-datatable-cell-template>
+                {{(rowIndex + 1)}}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Clave venta" prop="Venta.fecha" [flexGrow]="2" [width]="50">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row?.idventa }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Cliente" prop="cliente" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="text-wrap">{{ row?.cliente }}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Monto pagos que debió realizar" prop="monto_que_debio_realizar" [flexGrow]="2"
+              [width]="200">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row?.monto_que_debio_realizar | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Pagos realizados" prop="pagos_hechos" [flexGrow]="2" [width]="150"
+              [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{row.pagos_hechos | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Diferencia" prop="diferencia" [flexGrow]="2" [width]="200"
+              [cellClass]="'text-end'" [headerClass]="'text-end'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <span [ngClass]="{'text-danger': row.diferencia < 0}">
+                  <div class="monto-alineado">{{row?.diferencia | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+                </span>
+              </ng-template>
+            </ngx-datatable-column>
+          </ngx-datatable>
+        </div>
+      </div>
+      <div class="row seccion">
+        <h1>Reporte: Cobranza de los últimos 10 días</h1>
+      </div>
+      <div class="row">
+        <div class="col-md-6 col-12">
+          <div class="d-flex justify-content-between align-items-center m-1">
+            <label class="d-flex align-items-center">Ver
+              <select class="form-control mx-25" [(ngModel)]="basicSelectedOption">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+              registros</label>
+          </div>
+        </div>
+        <div class="col-md-6 col-12 d-flex justify-content-md-end">
+          <div class="d-flex align-items-center justify-content-end pr-1 pb-1 pl-1 pl-md-0 pb-md-0">
+            <label class="d-flex align-items-center">Buscar
+              <input type="text" style="padding:8px;margin:15px auto;width:200px;" placeholder="Texto a buscar.."
+                (keyup)="updateFilter($event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="border-top" style="margin-bottom: 1rem !important;"></div>
+      <div class="row">
+        <button class="btn btn-success" style="margin-left:20px" (click)="generateExcel()">Exportar a Excel</button>
+      </div>
+      <div class="row">
+        <div class="col-12 backcolr">
+          <ngx-datatable [rows]="vistageneralventas" [rowHeight]="'auto'" class="bootstrap core-bootstrap"
+            [limit]="basicSelectedOption" [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="50"
+            [scrollbarH]="true">
+            <ngx-datatable-column [width]="50" [sortable]="false" [canAutoResize]="false" [draggable]="false"
+              [resizeable]="false" name="#" [flexGrow]="0.5">
+              <ng-template let-rowIndex="rowIndex" ngx-datatable-cell-template>
+                {{ rowIndex + 1 }}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="Clave Venta" prop="id_venta" [flexGrow]="1" [width]="100">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row.id_venta }}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="No. Cuenta" prop="numero_cuenta" [flexGrow]="1.5" [width]="120">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row.numero_cuenta }}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="Folio" prop="folio" [flexGrow]="1" [width]="100">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row.folio }}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="Cliente" prop="nombre_cliente" [flexGrow]="2" [width]="200">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="text-wrap">{{ row.nombre_cliente }}</div>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="Total Venta" prop="total_venta_calculado" [flexGrow]="1.5" [width]="150"
+              [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.total_venta_calculado | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="(A) Monto que Debió Pagar a Fecha" prop="monto_que_debio_pagar_a_la_fecha"
+              [flexGrow]="1.5" [width]="210" [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.monto_que_debio_pagar_a_la_fecha | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="(B) Pagos Realizados (Total)" prop="pagos_realizados_total" [flexGrow]="1.5"
+              [width]="180" [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.pagos_realizados_total | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="Saldo (A - B)" prop="saldo" [flexGrow]="1.5" [width]="150"
+              [cellClass]="'text-right'" [headerClass]="'text-end'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <span [ngClass]="{'text-danger': row.saldo < 0}">
+                  <div class="monto-alineado">{{ row.saldo | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+                </span>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="Pagos Hoy" prop="pagos_hoy" [flexGrow]="1" [width]="110"
+              [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.pagos_hoy | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Pagos Hace 1 Día" prop="pagos_hace_1_dia" [flexGrow]="1" [width]="120"
+              [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.pagos_hace_1_dia | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Pagos Hace 2 Días" prop="pagos_hace_2_dias" [flexGrow]="1" [width]="120"
+              [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.pagos_hace_2_dias | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Pagos Hace 3 Días" prop="pagos_hace_3_dias" [flexGrow]="1" [width]="120"
+              [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.pagos_hace_3_dias | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Pagos Hace 4 Días" prop="pagos_hace_4_dias" [flexGrow]="1" [width]="120"
+              [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.pagos_hace_4_dias | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Pagos Hace 5 Días" prop="pagos_hace_5_dias" [flexGrow]="1" [width]="120"
+              [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.pagos_hace_5_dias | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Pagos Hace 6 Días" prop="pagos_hace_6_dias" [flexGrow]="1" [width]="120"
+              [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.pagos_hace_6_dias | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Pagos Hace 7 Días" prop="pagos_hace_7_dias" [flexGrow]="1" [width]="120"
+              [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.pagos_hace_7_dias | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Pagos Hace 8 Días" prop="pagos_hace_8_dias" [flexGrow]="1" [width]="120"
+              [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.pagos_hace_8_dias | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Pagos Hace 9 Días" prop="pagos_hace_9_dias" [flexGrow]="1" [width]="120"
+              [cellClass]="'text-right'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row.pagos_hace_9_dias | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+
+          </ngx-datatable>
+        </div>
+
+      </div>
+
+
+
+      <div class="row seccion">
+        <h1>Reporte: Ventas por agente de ventas</h1>
+      </div>
+      <div class="row">
+        <div class="col-md-6 col-12">
+          <div class="d-flex justify-content-between align-items-center m-1">
+            <label class="d-flex align-items-center">Ver
+              <select class="form-control mx-25" [(ngModel)]="basicSelectedOption">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+              registros</label>
+          </div>
+        </div>
+        <div class="col-md-6 col-12 d-flex justify-content-md-end">
+          <div class="d-flex align-items-center justify-content-end pr-1 pb-1 pl-1 pl-md-0 pb-md-0">
+            <label class="d-flex align-items-center">Buscar
+              <input type="text" style="padding:8px;margin:15px auto;width:200px;" placeholder="Texto a buscar.."
+                (keyup)="updateFilterSem($event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="border-top" style="margin-bottom: 1rem !important;"></div>
+      <div class="row">
+        <button class="btn btn-success" style="margin-left:20px" (click)="generateExcelSem()">Exportar a Excel</button>
+      </div>
+
+      <div class="row">
+        <div class="col-12 backcolr">
+          <ngx-datatable [rows]="reporteVentasSemanal" [rowHeight]="'100%'" class="bootstrap core-bootstrap"
+            [limit]="10" [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="50" [scrollbarH]="true"
+            [limit]="basicSelectedOption">
+            <ngx-datatable-column [width]="50" [sortable]="false" [canAutoResize]="false" [draggable]="false"
+              [resizeable]="false" name="#" [flexGrow]="0.5">
+              <ng-template let-rowIndex="rowIndex" let-row="row" ngx-datatable-cell-template>
+                {{(rowIndex + 1)}}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Vendedor" prop="vendedor" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="text-wrap">{{ row?.vendedor }}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="No. de ventas" prop="numeroVentas" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row?.numeroVentas }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Semana 1" prop="semana1" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row?.semana1 | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Semana 2" prop="semana2" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row?.semana2 | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Semana 3" prop="semana3" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row?.semana3 | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Semana 4" prop="semana4" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row?.semana4 | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Semana 5" prop="semana5" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row?.semana5 | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+              </ng-template>
+            </ngx-datatable-column>
+
+          </ngx-datatable>
+        </div>
+      </div>
+
+
+
+
+      <div class="row seccion">
+        <h1>Reporte: Stock</h1>
+      </div>
+      <div class="row">
+        <div class="col-md-6 col-12">
+          <div class="d-flex justify-content-between align-items-center m-1">
+            <label class="d-flex align-items-center">Ver
+              <select class="form-control mx-25" [(ngModel)]="basicSelectedOption">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+              registros</label>
+          </div>
+        </div>
+        <div class="col-md-6 col-12 d-flex justify-content-md-end">
+          <div class="d-flex align-items-center justify-content-end pr-1 pb-1 pl-1 pl-md-0 pb-md-0">
+            <label class="d-flex align-items-center">Buscar
+              <input type="text" style="padding:8px;margin:15px auto;width:200px;" placeholder="Texto a buscar.."
+                (keyup)="updateFilterStock($event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12 backcolr">
+          <ngx-datatable [rows]="reporteStock" [rowHeight]="'100%'" class="bootstrap core-bootstrap" [limit]="10"
+            [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="50" [scrollbarH]="true"
+            [limit]="basicSelectedOption">
+            <ngx-datatable-column [width]="50" [sortable]="false" [canAutoResize]="false" [draggable]="false"
+              [resizeable]="false" name="#" [flexGrow]="0.5">
+              <ng-template let-rowIndex="rowIndex" let-row="row" ngx-datatable-cell-template>
+                {{(rowIndex + 1)}}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Producto" prop="nombre_producto" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="text-wrap">
+                  {{ row?.nombre_producto }}
+                </div>
+
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Descripción" prop="descripcion_producto" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="text-wrap">
+                  {{ row?.descripcion_producto }}
+                </div>
+
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Cantidad por unidad" prop="cantidad_por_unidad" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row?.cantidad_por_unidad }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="P. Unitario" prop="precio_unitario" [flexGrow]="2" [width]="150"
+              [headerClass]="'col-precio-unitario'" [cellClass]="'col-precio-unitario'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">{{ row?.precio_unitario | currency:'MXN':'symbol':'1.2-2':'es-MX'}}</div>
+
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Stock" prop="stock" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row?.stock }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Unidades ordenar" prop="unidades_orden" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row?.unidades_orden }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Stock Mínimo" prop="stock_minimo" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row?.stock_minimo }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Marca" prop="brand_nombre" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="text-wrap">
+ {{ row?.brand_nombre }}
+                </div>
+               
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Cat. a ordenar" prop="cantidad_a_ordenar" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row?.cantidad_a_ordenar }}
+              </ng-template>
+            </ngx-datatable-column>
+
+          </ngx-datatable>
+        </div>
+      </div>
+
+
+
+      <div class="row seccion">
+        <h1>Reporte: Ventas sin pagos recibidos</h1>
+      </div>
+      <div class="row">
+        <div class="col-md-6 col-12">
+          <div class="d-flex justify-content-between align-items-center m-1">
+            <label class="d-flex align-items-center">Ver
+              <select class="form-control mx-25" [(ngModel)]="basicSelectedOption">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+              registros</label>
+          </div>
+        </div>
+        <div class="col-md-6 col-12 d-flex justify-content-md-end">
+          <div class="d-flex align-items-center justify-content-end pr-1 pb-1 pl-1 pl-md-0 pb-md-0">
+            <label class="d-flex align-items-center">Buscar
+              <input type="text" style="padding:8px;margin:15px auto;width:200px;" placeholder="Texto a buscar.."
+                (keyup)="updateFilterVentasSinPagos($event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12 backcolr">
+          <ngx-datatable [rows]="vtaSinPagos" [rowHeight]="'100%'" class="bootstrap core-bootstrap" [limit]="10"
+            [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="50" [scrollbarH]="true"
+            [limit]="basicSelectedOption">
+            <ngx-datatable-column [width]="50" [sortable]="false" [canAutoResize]="false" [draggable]="false"
+              [resizeable]="false" name="#" [flexGrow]="0.5">
+              <ng-template let-rowIndex="rowIndex" let-row="row" ngx-datatable-cell-template>
+                {{(rowIndex + 1)}}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Clave venta" prop="id_venta" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row?.id_venta }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Fecha de venta" prop="fecha" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row?.fecha | date:'dd-MM-yyyy'}}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Número de cuenta" prop="numero_cuenta" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row?.numero_cuenta }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Folio" prop="folio" [flexGrow]="2" [width]="150"
+              [headerClass]="'col-precio-unitario'" [cellClass]="'col-precio-unitario'">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row?.folio }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Cliente" prop="nombre_cliente" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                {{ row?.nombre_cliente }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="Total venta" prop="total_venta_calculado" [flexGrow]="2" [width]="150">
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <div class="monto-alineado">
+                  {{ row?.total_venta_calculado | currency:'MXN':'symbol':'1.2-2':'es-MX' }}
+                </div>
+
+              </ng-template>
+            </ngx-datatable-column>
+          </ngx-datatable>
+        </div>
+      </div>
+
+
+    </section>
+    <!-- Basic Alerts end -->
+  </div>
+</div>
